@@ -19,7 +19,7 @@ The app turns one month of a credit-card export into one HTML file that the card
 1. **One self-contained file.** Inline `report.css` into a `<style>` tag and replace every `url("fonts/…")` with `data:font/woff2;base64,…`. No `<link>`, no external scripts, images or fonts, no network calls. The file is opened offline, and an external request would also reveal that someone opened a financial report.
 2. **No JavaScript.** Collapsing groups uses `<details open>`; anchors handle navigation. Don't add scripts for things the markup already does.
 3. **Encode every string that comes from the statement** (merchant, holder, card name). It's untrusted input from an uploaded file. Rely on the template engine's default HTML encoding and never output data as raw HTML.
-4. **The view displays; it doesn't calculate money.** Totals, category totals, shares and counts arrive precomputed in the report model (decimal arithmetic in the domain layer). The view may sort and format.
+4. **The view displays; it doesn't calculate money.** Totals, category totals, shares and counts arrive precomputed in the report model, as integer agorot computed in the domain layer. The view may sort and format, and may derive display ratios (stripe and bar widths) from those totals.
 5. **Never render when `totals.verified` is false.** The renderer should throw and the app should show an error. A wrong report is worse than none.
 6. **RTL throughout.** `<html lang="he" dir="rtl">`. Use logical properties (`inline-start`/`inline-end`) for layout.
 7. **Every number goes in `<bdi class="num">…</bdi>`** so bidi can't reorder it and digits are tabular.
@@ -149,9 +149,9 @@ A foreign website is not the same as a foreign currency: Netflix or Shein can be
 
 ## Formatting
 
-- **Money:** symbol prefix, thousands separator, two decimals: `₪1,234.56`. Negative amounts use U+2212 before the symbol: `−₪129.90`. Symbols: ILS ₪, USD $, EUR €, GBP £; any other currency uses its ISO code and a space.
+- **Money:** amounts arrive as integer agorot (minor units: 123456 means ₪1,234.56). Split them with integer division by 100, never through a float. Display: symbol prefix, thousands separator, two decimals: `₪1,234.56`. Negative amounts use U+2212 before the symbol: `−₪129.90`. Symbols: ILS ₪, USD $, EUR €, GBP £; any other currency uses its ISO code and a space.
 - **Dates:** rows `dd.MM`; lede and card `dd.MM.yyyy`.
-- **Percentages:** share × 100, one decimal: `25.7%`.
+- **Percentages:** share × 100, one decimal, rounded half up from the four-decimal share: `0.2569` → `25.7%`, `0.0225` → `2.3%`.
 - **Counts:** 1 → `עסקה אחת`; otherwise `{n} עסקאות`.
 - **Merchant names:** trimmed, internal whitespace collapsed, otherwise exactly as in the source. Don't translate or change letter case.
 - **Hebrew abbreviations in generated text** use gershayim ״ (U+05F4): `חו״ל`, `סה״כ`. Source files use an ASCII `"`.
@@ -171,8 +171,9 @@ A foreign website is not the same as a foreign currency: Netflix or Shein can be
 
 ## Report model
 
-`sample-report.json` is the contract between the domain layer and the renderer:
+`sample-report.json` is the contract between the domain layer and the renderer (`schemaVersion` 2):
 
+- **Units:** every money field is an integer number of agorot (minor units of its currency; cents for a USD `originalAmount`): `statement.creditLimit`, `statement.creditRemaining`, `totals.charged`, `totals.sourceTotal`, `categories[].total`, each transaction's `originalAmount`, `chargedAmount` and `discountAmount`, `pending.total` and each pending `originalAmount`. `share` is the only fractional number: a ratio from 0 to 1 with four decimals. Version 1 used decimal shekels.
 - `statement`: `issuer`, `cardName`, `last4`, `holder`, `billingMonth` (yyyy-MM), `billingMonthLabel`, `chargeDate` (ISO), `isFinal`, `creditLimit`, `creditRemaining`, `creditLimitScope`, `sourceFileName`.
 - `totals`: `charged`, `transactionCount`, `sourceTotal` (the total row in the source file), `verified`.
 - `categories`: all 9 in fixed order, each with `id`, `name`, `total`, `share` (0–1), `count`, `transactions`.

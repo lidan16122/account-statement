@@ -1,0 +1,11 @@
+# Never send real statements or local state into an image build context.
+samples/
+.git/
+.claude/
+**/node_modules/
+**/dist/
+**/coverage/
+**/*.log
+.env
+.env.*
+apps/web/

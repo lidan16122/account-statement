@@ -1,0 +1,74 @@
+/* App styles on top of the PrimeReact Lara theme and PrimeFlex utilities.
+   Only what the kit has no class for: the page width, the drop area and the preview frame. */
+
+:root {
+  --page-max-width: 1000px;
+  --dropzone-radius: 16px;
+  --preview-radius: 12px;
+  --preview-height: 80vh;
+  --progress-height: 6px;
+  --dropzone-icon-size: 2.5rem;
+  --button-icon-gap: 0.5rem;
+  --app-font: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-ground);
+  color: var(--text-color);
+  font-family: var(--app-font);
+}
+
+.page {
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.dropzone {
+  border: 2px dashed var(--surface-border);
+  border-radius: var(--dropzone-radius);
+  background: var(--surface-card);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.dropzone--active {
+  border-color: var(--primary-color);
+  background: var(--highlight-bg);
+}
+
+.dropzone__icon {
+  font-size: var(--dropzone-icon-size);
+  color: var(--primary-color);
+}
+
+/* PrimeReact 10 spaces button icons with a physical margin, which lands on the wrong side
+   in RTL; a flex gap spaces icon and label correctly in both directions. */
+.p-button,
+.p-inline-message {
+  gap: var(--button-icon-gap);
+}
+
+.p-button .p-button-icon-left,
+.p-button .p-button-icon-right,
+.p-inline-message .p-inline-message-icon {
+  margin: 0;
+}
+
+.upload-progress {
+  height: var(--progress-height);
+}
+
+.report-preview {
+  width: 100%;
+  height: var(--preview-height);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--preview-radius);
+  background: var(--surface-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropzone {
+    transition: none;
+  }
+}

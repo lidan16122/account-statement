@@ -2,30 +2,31 @@
 
 Turns one monthly Isracard credit-card export (xlsx) into a self-contained, category-grouped
 Hebrew RTL HTML report that the user previews in the browser and downloads. v1 is stateless:
-no database, no login, no history, nothing written to disk.
+no database, no login, no history, nothing written to disk. README.md has the full details.
 
 ## Stack
-- pnpm monorepo, TypeScript strict everywhere, Node 26 LTS (`.nvmrc`).
+- pnpm 12 monorepo, TypeScript 6 strict everywhere, Node 26 LTS (`.nvmrc`).
 - `packages/core`: pure TypeScript, no framework imports. Domain types, xlsx grid reader
   (SheetJS), Isracard parser, merchant normalization, categorizer, report model + totals check.
 - `packages/report`: React components rendered with `renderToStaticMarkup` into one HTML string.
-- `apps/api`: NestJS. `POST /api/reports` (multipart, field `file`) returns the HTML as an attachment.
-- `apps/web`: React + Vite + PrimeReact/PrimeFlex, one Hebrew RTL page; dev proxy to the API.
+- `apps/api`: NestJS 12. `POST /api/reports` (multipart, field `file`) returns the HTML as an attachment.
+- `apps/web`: React + Vite + PrimeReact 10.9 (last MIT release) + PrimeFlex, one Hebrew RTL page.
 - Tests: Vitest everywhere. SheetJS is vendored under `vendor/` as a `file:` dependency;
-  never install `xlsx` from npm (0.18.5 has known high-severity CVEs).
+  never install `xlsx` from npm (0.18.5 has known high-severity CVEs). Don't upgrade to
+  PrimeReact 11: it needs a commercial license key.
 
 ## Layout
 ```
-packages/core/     src/{money,parsing,categorize,report-model,errors}, rules.json, test fixtures
-packages/report/   src/{components,format,copy}, assets/ (copy of the skill's CSS + fonts)
-apps/api/          src/{api,bll,config}, Dockerfile (Cloud Run)
-apps/web/          src/{features/report-upload,pages,services,config}
+packages/core/     src/{enums,errors,money,text,xlsx,parsing/isracard,categorize,report-model}
+packages/report/   src/{components,format,layout,copy,styles}, assets/ (copy of the skill's CSS + fonts)
+apps/api/          src/{api,bll,config,models}, Dockerfile (Cloud Run, build from repo root)
+apps/web/          src/{features/report-upload,pages,services,config,components}
 scripts/           generate-fixture.ts, render-local.ts
 vendor/            sheetjs tarball
 .claude/skills/statement-report-design/   the report design contract
 ```
-Core must stay framework-free so the API, a future scheduled scraper job and future
-MongoDB-backed history can all reuse it.
+Workspace packages export a `source` condition that points at `src/`; Vitest, Vite and the
+`tsconfig.json` files use it, so tests need no build. `tsconfig.build.json` emits `dist/`.
 
 ## Money rule
 Every amount is an integer number of agorot (₪12.34 → 1234) from the parser onward.
@@ -33,28 +34,24 @@ Never sum or store floats. Convert to display strings only in `packages/report/s
 Ratios (shares, bar widths) are the only non-integer numbers.
 
 ## Privacy rules
-- Real statements live only in `samples/private/` (git-ignored). Never copy their contents
-  into code, tests, fixtures, logs, commits or chat output.
+- Real statements live only in `samples/private/` (git-ignored, docker-ignored). Never copy
+  their contents into code, tests, fixtures, logs, commits or chat output.
 - Tests use the generated, anonymized fixture (`pnpm fixture:generate`).
 - The API processes uploads in memory and saves nothing. Never log file contents,
-  merchant names, holder names or amounts; log error codes and request ids only.
-- Rendered reports of real files stay in `samples/private/`.
+  merchant names, holder names or amounts; log error codes and request lines only.
 
 ## Design
 The report's markup, CSS, copy and formatting are defined by the project skill
-`.claude/skills/statement-report-design/` (SKILL.md, reference.html, report.css, fonts,
-sample-report.json). Read SKILL.md before touching anything that ends up in the report.
+`.claude/skills/statement-report-design/`. Read SKILL.md before touching anything that ends up
+in the report; the parity test compares the rendered sample with reference.html.
 
 ## Commands
 ```
-pnpm install
-pnpm dev                 # api on :3000 and web on :5173 (proxy /api)
-pnpm test                # vitest, all projects
-pnpm lint                # eslint
-pnpm typecheck           # tsc --noEmit across the workspace
-pnpm build               # core → report → api, web
-pnpm fixture:generate    # rewrite the anonymized test fixtures
-pnpm render:local <file.xlsx>   # render a real export into samples/private/
+pnpm install                     # pnpm 12 runs build scripts only for allowBuilds in pnpm-workspace.yaml
+pnpm dev                         # api :3000, web :5173 (proxy /api)
+pnpm test | pnpm lint | pnpm typecheck | pnpm build
+pnpm fixture:generate            # rewrite the anonymized test fixtures
+pnpm render:local <file.xlsx>    # build packages, render a real export into samples/private/
 ```
 
 ## Working rules
