@@ -8,6 +8,8 @@ export interface AppConfig {
   readonly corsOrigins: readonly string[];
   /** Proxy hops in front of the app (1 on Cloud Run), so the rate limit sees the client's IP. */
   readonly trustProxyHops: number;
+  /** Path of a private merchant → category overrides file; unset means no overrides. */
+  readonly categoryOverridesFile?: string;
 }
 
 /** Injection token for AppConfig. */
@@ -23,12 +25,14 @@ type Environment = Readonly<Record<string, string | undefined>>;
 
 /** Build the config from environment variables, falling back to local-development defaults. */
 export function loadAppConfig(env: Environment): AppConfig {
+  const categoryOverridesFile = env['CATEGORY_OVERRIDES_FILE']?.trim();
   return {
     port: readNonNegativeInteger(env, 'PORT', DEFAULT_PORT),
     rateLimitPerWindow: readNonNegativeInteger(env, 'RATE_LIMIT_PER_WINDOW', DEFAULT_RATE_LIMIT_PER_WINDOW),
     rateLimitWindowMs: readNonNegativeInteger(env, 'RATE_LIMIT_WINDOW_MS', DEFAULT_RATE_LIMIT_WINDOW_MS),
     corsOrigins: readList(env, 'CORS_ORIGINS'),
     trustProxyHops: readNonNegativeInteger(env, 'TRUST_PROXY_HOPS', DEFAULT_TRUST_PROXY_HOPS),
+    ...(categoryOverridesFile ? { categoryOverridesFile } : {}),
   };
 }
 

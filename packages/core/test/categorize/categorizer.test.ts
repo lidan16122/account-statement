@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Categorizer, createSeedCategorizer } from '../../src/categorize/categorizer.js';
 import { MapCategoryOverrides } from '../../src/categorize/category-overrides.js';
 import { KeywordMatcher, parseKeywordRuleSet } from '../../src/categorize/keyword-rules.js';
-import { toMerchantKey } from '../../src/categorize/merchant-key.js';
+import { normalizeForMatching, toMerchantKey } from '../../src/categorize/merchant-key.js';
 import seedRules from '../../src/categorize/rules.json' with { type: 'json' };
 
 const seed = createSeedCategorizer();
@@ -29,6 +29,54 @@ describe('seed keyword rules', () => {
     ['TEST APPLE.COM PLAN 7', 'misc'],
   ])('puts %s in %s by rule', (merchant, categoryId) => {
     expect(seed.categorize(merchant)).toMatchObject({ categoryId, categorySource: 'rule' });
+  });
+});
+
+describe('general keywords', () => {
+  it.each([
+    ['מסעדת הדגים של טסט', 'dining'],
+    ['המטבח של סבתא טסט', 'dining'],
+    ['TEST CAFE NORTH', 'dining'],
+    ['פיצה טסט', 'dining'],
+    ['שווארמה הטסט', 'dining'],
+    ['TEST SUSHI BAR', 'dining'],
+    ['סופרמרקט טסט', 'grocery'],
+    ['ירקות ופירות טסט', 'grocery'],
+    ['דלק תחנת טסט', 'transport'],
+    ['שטיפת רכבים טסט', 'transport'],
+    ['חניון טסט מרכז', 'transport'],
+    ['TEST NIKE STORE', 'fashion'],
+    ['נעלי טסט', 'fashion'],
+    ['TEST PLAYSTATION STORE', 'leisure'],
+    ['חדר כושר טסט', 'leisure'],
+    ['מרפאת שיניים טסט', 'health'],
+    ['בית מרקחת טסט', 'health'],
+    ['TEST HOTEL CITY', 'travel'],
+    ['TEST AIRLINES', 'travel'],
+    ['ספרים טסט', 'books'],
+    ['TEST PAYPAL', 'misc'],
+    ['פרחי טסט', 'misc'],
+  ])('puts %s in %s by a general keyword', (merchant, categoryId) => {
+    expect(seed.categorize(merchant)).toMatchObject({ categoryId, categorySource: 'rule' });
+  });
+
+  it('prefers the longer, more specific keyword', () => {
+    expect(seed.categorize('טרמינל איקס טסט').categoryId).toBe('fashion');
+    expect(seed.categorize('YES PLANET TEST').categoryId).toBe('leisure');
+    expect(seed.categorize('רמי לוי תקשורת טסט').categoryId).toBe('misc');
+    expect(seed.categorize('GOOGLE *YOUTUBE TEST').categoryId).toBe('leisure');
+  });
+});
+
+describe('Hebrew prefixes on short keywords', () => {
+  it('matches a short Hebrew keyword after one prefix letter', () => {
+    expect(seed.categorize('הדלק של טסט').categoryId).toBe('transport');
+    expect(seed.categorize('בשוק טסט').categoryId).toBe('grocery');
+  });
+
+  it('still refuses a short keyword inside a longer word', () => {
+    expect(seed.categorize('דלקת טסט').categorySource).toBe('fallback');
+    expect(seed.categorize('TESTBAR7').categorySource).toBe('fallback');
   });
 });
 
@@ -81,9 +129,30 @@ describe('merchant keys', () => {
   });
 });
 
+const BRIEF_SEED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+  travel: ['ביטוח נסיעות', 'global yo', 'היינמן', 'טרמינל', 'אל על'],
+  dining: ['תן ביס', 'tyo', 'ביסראבק', 'מקסיקני', "בנג'י בר", 'פרינדס', 'שיפודי', 'wolt', 'קפה', 'ארומה'],
+  fashion: ["ג'נטלמן", 'shein', 'zara', 'קסטרו', 'פוקס'],
+  grocery: ['שופרסל', 'אושר עד', 'מינימרקט', 'מקס סטוק', 'booom', 'רמי לוי'],
+  transport: ['רב קו', 'סונול', 'פז', 'פנגו', 'דור אלון'],
+  leisure: ['spotify', 'netflix', 'interpool', 'כרטיסים', 'סינמה'],
+  health: ['סופר-פארם', 'סופר פארם'],
+  books: ['סטימצקי', 'צומת ספרים'],
+  misc: ['העברה בbit', 'סלקום', 'פרטנר', 'דמי כרטיס', 'apple.com'],
+};
+
 describe('rules file validation', () => {
-  it('accepts the seed rules', () => {
-    expect(parseKeywordRuleSet(seedRules).travel).toContain('אל על');
+  it('accepts the rules file and keeps every seed keyword from the brief', () => {
+    const ruleSet = parseKeywordRuleSet(seedRules);
+    for (const [categoryId, keywords] of Object.entries(BRIEF_SEED_KEYWORDS)) {
+      expect(ruleSet[categoryId as keyof typeof ruleSet]).toEqual(expect.arrayContaining([...keywords]));
+    }
+  });
+
+  it('never lists the same keyword twice', () => {
+    const all = Object.values(parseKeywordRuleSet(seedRules)).flatMap((keywords) => keywords.map(normalizeForMatching));
+    const repeated = all.filter((keyword, index) => all.indexOf(keyword) !== index);
+    expect(repeated).toEqual([]);
   });
 
   it('rejects unknown categories and empty keywords', () => {

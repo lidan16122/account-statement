@@ -40,6 +40,13 @@ Ratios (shares, bar widths) are the only non-integer numbers.
 - The API processes uploads in memory and saves nothing. Never log file contents,
   merchant names, holder names or amounts; log error codes and request lines only.
 
+## Categorization
+Layers: private overrides → keyword rules (`packages/core/src/categorize/rules.json`) → misc
+fallback. rules.json is a general dictionary of category words and well-known brands; never add
+local businesses or people from a real statement to it (the repo is public). Those go in the
+git-ignored `samples/private/category-overrides.json` (format: `samples/category-overrides.example.json`;
+the API reads it from `CATEGORY_OVERRIDES_FILE`).
+
 ## Design
 The report's markup, CSS, copy and formatting are defined by the project skill
 `.claude/skills/statement-report-design/`. Read SKILL.md before touching anything that ends up
