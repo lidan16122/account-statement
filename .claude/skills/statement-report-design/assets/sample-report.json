@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "statement": {
+    "issuer": "isracard",
+    "cardName": "פלטינום",
+    "last4": "1234",
+    "holder": "ישראל ישראלי",
+    "billingMonth": "2026-11",
+    "billingMonthLabel": "נובמבר 2026",
+    "chargeDate": "2026-11-02",
+    "isFinal": false,
+    "creditLimit": 15000.0,
+    "creditRemaining": 9214.85,
+    "creditLimitScope": "כל כרטיסי ישראכרט בחשבון בבנק לאומי",
+    "sourceFileName": "1234_11_2026.xlsx"
+  },
+  "totals": {
+    "charged": 3883.56,
+    "transactionCount": 22,
+    "sourceTotal": 3883.56,
+    "verified": true
+  },
+  "categories": [
+    {
+      "id": "travel",
+      "name": "טיסות ותיירות",
+      "total": 646.55,
+      "share": 0.1665,
+      "count": 2,
+      "transactions": [
+        {
+          "id": "700100004",
+          "purchaseDate": "2026-10-27",
+          "merchant": "אל על נתיבי אויר",
+          "originalAmount": 1840.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 613.34,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "travel",
+          "categorySource": "rule",
+          "installment": {
+            "number": 1,
+            "total": 3
+          }
+        },
+        {
+          "id": "700100005",
+          "purchaseDate": "2026-10-26",
+          "merchant": "AIRALO",
+          "originalAmount": 9.0,
+          "originalCurrency": "USD",
+          "chargedAmount": 33.21,
+          "chargeCurrency": "ILS",
+          "flags": [
+            "foreignWebsite"
+          ],
+          "categoryId": "travel",
+          "categorySource": "rule"
+        }
+      ]
+    },
+    {
+      "id": "dining",
+      "name": "מסעדות, קפה וברים",
+      "total": 414.5,
+      "share": 0.1067,
+      "count": 3,
+      "transactions": [
+        {
+          "id": "700100001",
+          "purchaseDate": "2026-10-30",
+          "merchant": "קפה ארומה",
+          "originalAmount": 38.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 38.0,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "dining",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100007",
+          "purchaseDate": "2026-10-24",
+          "merchant": "WOLT",
+          "originalAmount": 112.5,
+          "originalCurrency": "ILS",
+          "chargedAmount": 112.5,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "dining",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100012",
+          "purchaseDate": "2026-10-18",
+          "merchant": "מסעדת הים",
+          "originalAmount": 264.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 264.0,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "dining",
+          "categorySource": "rule"
+        }
+      ]
+    },
+    {
+      "id": "fashion",
+      "name": "אופנה",
+      "total": 509.7,
+      "share": 0.1312,
+      "count": 3,
+      "transactions": [
+        {
+          "id": "700100006",
+          "purchaseDate": "2026-10-25",
+          "merchant": "ZARA",
+          "originalAmount": -129.9,
+          "originalCurrency": "ILS",
+          "chargedAmount": -129.9,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "fashion",
+          "categorySource": "rule",
+          "isRefund": true
+        },
+        {
+          "id": "700100010",
+          "purchaseDate": "2026-10-21",
+          "merchant": "קסטרו",
+          "originalAmount": 249.9,
+          "originalCurrency": "ILS",
+          "chargedAmount": 249.9,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "fashion",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100020",
+          "purchaseDate": "2026-10-08",
+          "merchant": "ZARA",
+          "originalAmount": 389.7,
+          "originalCurrency": "ILS",
+          "chargedAmount": 389.7,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "fashion",
+          "categorySource": "rule"
+        }
+      ]
+    },
+    {
+      "id": "grocery",
+      "name": "מזון וצריכה",
+      "total": 997.76,
+      "share": 0.2569,
+      "count": 3,
+      "transactions": [
+        {
+          "id": "700100002",
+          "purchaseDate": "2026-10-29",
+          "merchant": "רמי לוי שיווק השקמה",
+          "originalAmount": 412.36,
+          "originalCurrency": "ILS",
+          "chargedAmount": 412.36,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "grocery",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100015",
+          "purchaseDate": "2026-10-15",
+          "merchant": "שופרסל אונליין",
+          "originalAmount": 286.4,
+          "originalCurrency": "ILS",
+          "chargedAmount": 286.4,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "grocery",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100022",
+          "purchaseDate": "2026-10-03",
+          "merchant": "איקאה ראשון לציון",
+          "originalAmount": 1794.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 299.0,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "grocery",
+          "categorySource": "rule",
+          "installment": {
+            "number": 2,
+            "total": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "name": "תחבורה ורכבים",
+      "total": 298.75,
+      "share": 0.0769,
+      "count": 3,
+      "transactions": [
+        {
+          "id": "700100003",
+          "purchaseDate": "2026-10-28",
+          "merchant": "פז אפליקציה",
+          "originalAmount": 230.15,
+          "originalCurrency": "ILS",
+          "chargedAmount": 230.15,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "transport",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100011",
+          "purchaseDate": "2026-10-19",
+          "merchant": "רב קו אונליין",
+          "originalAmount": 50.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 50.0,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "transport",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100018",
+          "purchaseDate": "2026-10-11",
+          "merchant": "פנגו מוביט",
+          "originalAmount": 18.6,
+          "originalCurrency": "ILS",
+          "chargedAmount": 18.6,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "transport",
+          "categorySource": "rule"
+        }
+      ]
+    },
+    {
+      "id": "leisure",
+      "name": "פנאי, בידור וספורט",
+      "total": 499.9,
+      "share": 0.1287,
+      "count": 3,
+      "transactions": [
+        {
+          "id": "700100009",
+          "purchaseDate": "2026-10-22",
+          "merchant": "סינמה סיטי",
+          "originalAmount": 96.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 96.0,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "leisure",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100017",
+          "purchaseDate": "2026-10-11",
+          "merchant": "NETFLIX.COM",
+          "originalAmount": 54.9,
+          "originalCurrency": "ILS",
+          "chargedAmount": 54.9,
+          "chargeCurrency": "ILS",
+          "flags": [
+            "foreignWebsite",
+            "standingOrder"
+          ],
+          "categoryId": "leisure",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100021",
+          "purchaseDate": "2026-10-05",
+          "merchant": "הולמס פלייס",
+          "originalAmount": 349.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 349.0,
+          "chargeCurrency": "ILS",
+          "flags": [
+            "standingOrder"
+          ],
+          "categoryId": "leisure",
+          "categorySource": "rule"
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "name": "רפואה ובתי מרקחת",
+      "total": 87.4,
+      "share": 0.0225,
+      "count": 1,
+      "transactions": [
+        {
+          "id": "700100013",
+          "purchaseDate": "2026-10-17",
+          "merchant": "סופר-פארם",
+          "originalAmount": 87.4,
+          "originalCurrency": "ILS",
+          "chargedAmount": 87.4,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "health",
+          "categorySource": "rule"
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "name": "ספרים ודפוס",
+      "total": 0.0,
+      "share": 0.0,
+      "count": 0,
+      "transactions": []
+    },
+    {
+      "id": "misc",
+      "name": "שונות",
+      "total": 429.0,
+      "share": 0.1105,
+      "count": 4,
+      "transactions": [
+        {
+          "id": "700100008",
+          "purchaseDate": "2026-10-23",
+          "merchant": "דמי כרטיס",
+          "originalAmount": 20.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 0.0,
+          "chargeCurrency": "ILS",
+          "flags": [
+            "discount"
+          ],
+          "categoryId": "misc",
+          "categorySource": "rule",
+          "discountAmount": 20.0
+        },
+        {
+          "id": "700100014",
+          "purchaseDate": "2026-10-16",
+          "merchant": "סטודיו נועה",
+          "originalAmount": 180.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 180.0,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "misc",
+          "categorySource": "fallback"
+        },
+        {
+          "id": "700100016",
+          "purchaseDate": "2026-10-14",
+          "merchant": "פרטנר תקשורת",
+          "originalAmount": 99.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 99.0,
+          "chargeCurrency": "ILS",
+          "flags": [
+            "standingOrder"
+          ],
+          "categoryId": "misc",
+          "categorySource": "rule"
+        },
+        {
+          "id": "700100019",
+          "purchaseDate": "2026-10-09",
+          "merchant": "העברה בBIT",
+          "originalAmount": 150.0,
+          "originalCurrency": "ILS",
+          "chargedAmount": 150.0,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "misc",
+          "categorySource": "rule"
+        }
+      ]
+    }
+  ],
+  "pending": {
+    "total": 64.0,
+    "transactions": [
+      {
+        "purchaseDate": "2026-10-31",
+        "merchant": "שוק העיר",
+        "originalAmount": 64.0,
+        "originalCurrency": "ILS",
+        "categoryId": "grocery",
+        "categorySource": "rule",
+        "flags": []
+      }
+    ]
+  }
+}
