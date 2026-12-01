@@ -7,6 +7,9 @@ export type KeywordRuleSet = Readonly<Partial<Record<CategoryId, readonly string
 
 /** Keywords this short must match a whole word, so "פז" does not match "פזגז". */
 const WHOLE_WORD_MAX_LENGTH = 3;
+/** One-letter Hebrew prefixes (ה, ו, ב, ל, מ, ש, כ) that attach to the next word: "הדלק" is "דלק". */
+const HEBREW_PREFIX_LETTERS = 'הובלמשכ';
+const STARTS_WITH_HEBREW_LETTER = /^\p{Script=Hebrew}/u;
 const REGEX_SPECIAL_CHARACTERS = /[.*+?^${}()|[\]\\]/g;
 
 interface CompiledKeyword {
@@ -16,8 +19,9 @@ interface CompiledKeyword {
 }
 
 /**
- * Matches a merchant key against keyword rules. When several keywords match, the longest
- * wins, and a tie goes to the category that comes first in the fixed order.
+ * Matches a merchant key against keyword rules. Keywords longer than three characters match
+ * anywhere in the name; shorter ones match whole words only. When several keywords match, the
+ * longest wins, and a tie goes to the category that comes first in the fixed order.
  */
 export class KeywordMatcher {
   private readonly keywords: readonly CompiledKeyword[];
@@ -62,8 +66,17 @@ function compileKeyword(categoryId: CategoryId, rawKeyword: string): CompiledKey
   if (keyword.length > WHOLE_WORD_MAX_LENGTH) {
     return { categoryId, length: keyword.length, matches: (merchantKey) => merchantKey.includes(keyword) };
   }
-  const wholeWord = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(keyword)}(?![\\p{L}\\p{N}])`, 'u');
-  return { categoryId, length: keyword.length, matches: (merchantKey) => wholeWord.test(merchantKey) };
+  return { categoryId, length: keyword.length, matches: buildWholeWordMatcher(keyword) };
+}
+
+/**
+ * A whole-word test for a short keyword. A Hebrew keyword may carry one prefix letter, since
+ * Hebrew writes "the", "and", "in" and so on as a letter glued to the word.
+ */
+function buildWholeWordMatcher(keyword: string): (merchantKey: string) => boolean {
+  const prefix = STARTS_WITH_HEBREW_LETTER.test(keyword) ? `[${HEBREW_PREFIX_LETTERS}]?` : '';
+  const wholeWord = new RegExp(`(?<![\\p{L}\\p{N}])${prefix}${escapeRegExp(keyword)}(?![\\p{L}\\p{N}])`, 'u');
+  return (merchantKey) => wholeWord.test(merchantKey);
 }
 
 function escapeRegExp(text: string): string {

@@ -30,7 +30,7 @@ Open http://localhost:5173 and drop an export onto the page. Vite proxies `/api`
 | `pnpm typecheck` | `tsc` for every package and the scripts |
 | `pnpm build` | Builds core, report, the API and the web app |
 | `pnpm fixture:generate` | Rewrites the anonymized test fixtures in `packages/core/test/fixtures/` |
-| `pnpm render:local <file.xlsx>` | Renders a real export into `samples/private/` (git-ignored) |
+| `pnpm render:local <file.xlsx>` | Renders a real export into `samples/private/` (git-ignored), applying `samples/private/category-overrides.json` when it exists |
 
 ## Repository layout
 
@@ -69,12 +69,43 @@ are never summed. Amounts become display strings only in `packages/report/src/fo
 
 Nine fixed categories (ids and colors in the design skill). Each merchant goes through:
 
-1. **Overrides**: exact `merchantKey` → category (`CategoryOverrides`; v1 has none).
+1. **Overrides**: exact `merchantKey` → category, from a private overrides file (see below).
 2. **Keyword rules**: `packages/core/src/categorize/rules.json`, matched against the normalized
    merchant name (lowercase, bidi marks stripped, whitespace collapsed, suffixes such as בע"מ
-   removed). Keywords of three characters or fewer match whole words only. When several
-   keywords match, the longest wins.
+   removed).
+   - The file is a general dictionary: the brief's seed keywords plus category words in Hebrew
+     and English (מסעדה, קפה, cafe, דלק, חניון, מרקחת…) and well-known chains and services.
+   - Keywords longer than three characters match anywhere in the name. Shorter ones match whole
+     words only, and a short Hebrew keyword may carry one prefix letter (ה, ו, ב, ל, מ, ש, כ),
+     so "הדלק" matches דלק but "דלקת" does not.
+   - When several keywords match, the longest wins, so "טרמינל איקס" is fashion, not travel.
+   - Add only general words and widely known brands here. The repository is public, so local
+     businesses and people from your own statements belong in the overrides file.
 3. **Fallback**: `misc` with `categorySource: "fallback"`, shown with a "ללא סיווג" tag.
+
+#### Private overrides
+
+Some merchants can't be recognized by any general rule: private people paid by card, or small
+local shops. Map them in a JSON file that stays out of git:
+
+```json
+{
+  "version": 1,
+  "overrides": {
+    "<merchant name as it appears on the statement>": "dining"
+  }
+}
+```
+
+- The values are category ids: `travel`, `dining`, `fashion`, `grocery`, `transport`,
+  `leisure`, `health`, `books`, `misc`.
+- Names are normalized like rule keywords, so copy them from the statement as they are.
+- An unknown category, an empty name, or two spellings of one merchant with different
+  categories stop the app at startup.
+- Put the file at `samples/private/category-overrides.json`: `pnpm render:local` uses it
+  automatically. For the API, set `CATEGORY_OVERRIDES_FILE` to its path.
+- `samples/category-overrides.example.json` shows the format with made-up names.
+- Logs report only how many overrides were loaded, never which merchants.
 
 ## API
 
@@ -102,6 +133,7 @@ Environment variables:
 | `RATE_LIMIT_WINDOW_MS` | `60000` | Window length |
 | `CORS_ORIGINS` | empty | Comma-separated allowed origins; empty means same-origin only |
 | `TRUST_PROXY_HOPS` | `0` (`1` in the image) | Proxies in front of the app, so the rate limit sees the client IP |
+| `CATEGORY_OVERRIDES_FILE` | unset | Path of the private overrides file; on Cloud Run, mount it as a secret file |
 
 The rate limit is kept in memory, per instance.
 

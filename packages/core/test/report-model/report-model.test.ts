@@ -69,7 +69,8 @@ describe('buildReportModel', () => {
   it('sums each category in agorot, refunds included, with its share of the month', () => {
     expect(categoryById('fashion')).toMatchObject({ total: -12_990, count: 1, share: calculateShare(-12_990, 170_630) });
     expect(categoryById('grocery')).toMatchObject({ total: 22_480, count: 2, share: 0.1317 });
-    expect(categoryById('misc')).toMatchObject({ total: 50_721, count: 6 });
+    expect(categoryById('misc')).toMatchObject({ total: 47_400, count: 5 });
+    expect(categoryById('travel')).toMatchObject({ total: 64_655, count: 2 });
   });
 
   it('sorts rows by purchase date then voucher, both descending', () => {
@@ -79,10 +80,11 @@ describe('buildReportModel', () => {
   });
 
   it('keeps categorization source per row and drops parser-only fields', () => {
-    const airalo = categoryById('misc').transactions.find((row) => row.merchant === 'AIRALO');
-    expect(airalo).toMatchObject({ categorySource: 'fallback', originalCurrency: 'USD', flags: ['foreignWebsite'] });
+    const airalo = categoryById('travel').transactions.find((row) => row.merchant === 'AIRALO');
+    expect(airalo).toMatchObject({ categorySource: 'rule', originalCurrency: 'USD', flags: ['foreignWebsite'] });
     expect(airalo).not.toHaveProperty('rawDetails');
     expect(airalo).not.toHaveProperty('isRefund');
+    expect(categoryById('misc').transactions.find((row) => row.merchant === 'סטודיו נועה')).toMatchObject({ categorySource: 'fallback' });
     expect(categoryById('fashion').transactions[0]).toMatchObject({ isRefund: true });
   });
 
@@ -90,7 +92,7 @@ describe('buildReportModel', () => {
     expect(model.pending).toEqual({
       total: 6400,
       transactions: [
-        { purchaseDate: '2026-10-31', merchant: 'שוק העיר', originalAmount: 6400, originalCurrency: 'ILS', categoryId: 'misc', categorySource: 'fallback', flags: [] },
+        { purchaseDate: '2026-10-31', merchant: 'שוק העיר', originalAmount: 6400, originalCurrency: 'ILS', categoryId: 'grocery', categorySource: 'rule', flags: [] },
       ],
     });
   });

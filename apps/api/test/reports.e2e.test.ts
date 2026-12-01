@@ -3,7 +3,9 @@ import type { LoggerService } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { MAX_UPLOAD_BYTES } from '@statement/core';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { utils, write } from 'xlsx';
@@ -11,6 +13,7 @@ import { FIXTURE_CHARGED_ROWS, FIXTURE_PENDING_ROW } from '../../../packages/cor
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { loadAppConfig, type AppConfig } from '../src/config/app.config.js';
+import { loadCategoryOverrides } from '../src/config/category-overrides.loader.js';
 
 const FIXTURES_DIR = new URL('../../../packages/core/test/fixtures/', import.meta.url);
 const ENDPOINT = '/api/reports';
@@ -47,7 +50,9 @@ class RecordingLogger implements LoggerService {
 
 async function createApp(logger: LoggerService, overrides: Partial<AppConfig> = {}): Promise<NestExpressApplication> {
   const config = { ...loadAppConfig({}), ...overrides };
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(config)] }).compile();
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(config)] })
+    .setLogger(logger)
+    .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger });
   configureApp(app, config);
   await app.init();
@@ -155,5 +160,46 @@ describe('rate limiting', () => {
     const limited = await send();
     expect(limited.status).toBe(429);
     expect(limited.body).toMatchObject({ code: 'RATE_LIMITED' });
+  });
+});
+
+describe('category overrides file', () => {
+  const logger = new RecordingLogger();
+  const overridesDir = mkdtempSync(join(tmpdir(), 'statement-overrides-'));
+  const overridesFile = join(overridesDir, 'category-overrides.json');
+  let app: NestExpressApplication;
+
+  beforeAll(async () => {
+    writeFileSync(overridesFile, JSON.stringify({ version: 1, overrides: { 'סטודיו נועה': 'leisure' } }));
+    app = await createApp(logger, { categoryOverridesFile: overridesFile });
+  });
+
+  afterAll(async () => {
+    await app.close();
+    rmSync(overridesDir, { recursive: true, force: true });
+  });
+
+  it('moves a merchant no rule knows into the category the overrides file gives it', async () => {
+    const response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', readFixture('isracard-sample.xlsx'), 'a.xlsx');
+    const leisureGroup = /<section class="group" id="cat-leisure"[\s\S]*?<\/section>/.exec(response.text)?.[0] ?? '';
+    const studioRow = /<tr>(?:(?!<\/tr>)[\s\S])*סטודיו נועה[\s\S]*?<\/tr>/.exec(leisureGroup)?.[0] ?? '';
+    expect(studioRow).not.toBe('');
+    expect(studioRow).not.toContain('tag-review');
+  });
+
+  it('logs how many overrides it loaded, never which merchants', () => {
+    const logs = logger.lines.join('\n');
+    expect(logs).toContain('1 category overrides loaded');
+    expect(logs).not.toContain('סטודיו נועה');
+  });
+});
+
+describe('loadCategoryOverrides', () => {
+  it('returns no overrides when no file is configured', () => {
+    expect(loadCategoryOverrides(undefined).size).toBe(0);
+  });
+
+  it('fails fast when the configured file is missing', () => {
+    expect(() => loadCategoryOverrides(join(tmpdir(), 'no-such-overrides-file.json'))).toThrow();
   });
 });

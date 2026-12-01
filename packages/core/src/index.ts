@@ -23,7 +23,12 @@ export { parseIsracardStatement } from './parsing/isracard/isracard-parser.js';
 
 export { CATEGORY_CATALOG, FALLBACK_CATEGORY_ID, isCategoryId, type CategoryDefinition } from './categorize/category-catalog.js';
 export { Categorizer, createSeedCategorizer, type CategoryAssignment } from './categorize/categorizer.js';
-export { EmptyCategoryOverrides, MapCategoryOverrides, type CategoryOverrides } from './categorize/category-overrides.js';
+export {
+  EmptyCategoryOverrides,
+  MapCategoryOverrides,
+  parseCategoryOverrides,
+  type CategoryOverrides,
+} from './categorize/category-overrides.js';
 export { KeywordMatcher, parseKeywordRuleSet, type KeywordRuleSet } from './categorize/keyword-rules.js';
 export { normalizeForMatching, toMerchantKey } from './categorize/merchant-key.js';
 
