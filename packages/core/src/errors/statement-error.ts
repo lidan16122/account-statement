@@ -37,3 +37,11 @@ export class TotalsMismatchError extends StatementError {
     this.name = 'TotalsMismatchError';
   }
 }
+
+/** The categorizer's LLM could not answer (down, rate-limited, timed out), so no report may be produced. */
+export class CategorizationUnavailableError extends StatementError {
+  constructor(message: string) {
+    super(ErrorCode.CategorizationUnavailable, message);
+    this.name = 'CategorizationUnavailableError';
+  }
+}

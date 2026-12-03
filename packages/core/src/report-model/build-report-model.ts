@@ -1,4 +1,5 @@
-import type { CategoryAssignment, Categorizer } from '../categorize/categorizer.js';
+import type { CategoryAssignment } from '../categorize/category-assignments.js';
+import type { Categorizer } from '../categorize/categorizer.js';
 import { CATEGORY_CATALOG, type CategoryDefinition } from '../categorize/category-catalog.js';
 import { sumMinorUnits } from '../money/minor-units.js';
 import {
@@ -17,11 +18,13 @@ const SHARE_SCALE = 10_000;
 
 /**
  * Turn a parsed statement into the report model: verify the totals, categorize every row,
- * and precompute every total, share and count so the renderer only formats.
+ * and precompute every total, share and count so the renderer only formats. The totals are
+ * checked first, so a statement that will be rejected is never sent to the categorizer's LLM.
  */
-export function buildReportModel(statement: ParsedStatement, categorizer: Categorizer, sourceFileName: string): ReportModel {
+export async function buildReportModel(statement: ParsedStatement, categorizer: Categorizer, sourceFileName: string): Promise<ReportModel> {
   const charged = verifyTotals(statement);
-  const transactions = statement.charged.map((row) => toReportTransaction(row, categorizer.categorize(row.merchant)));
+  const assignments = await categorizer.categorizeAll(listMerchants(statement));
+  const transactions = statement.charged.map((row) => toReportTransaction(row, assignments.get(row.merchant)));
   return {
     schemaVersion: REPORT_SCHEMA_VERSION,
     statement: toReportStatement(statement, sourceFileName),
@@ -29,7 +32,7 @@ export function buildReportModel(statement: ParsedStatement, categorizer: Catego
     categories: CATEGORY_CATALOG.map((category) => buildCategory(category, transactions, charged)),
     pending: {
       total: statement.pendingSectionTotal,
-      transactions: statement.pending.map((row) => toReportPending(row, categorizer.categorize(row.merchant))).sort(byDateDescending),
+      transactions: statement.pending.map((row) => toReportPending(row, assignments.get(row.merchant))).sort(byDateDescending),
     },
   };
 }
@@ -37,6 +40,11 @@ export function buildReportModel(statement: ParsedStatement, categorizer: Catego
 /** total ÷ charged with four decimals, in integer arithmetic; 0 when nothing was charged. */
 export function calculateShare(total: MinorUnits, charged: MinorUnits): number {
   return charged === 0 ? 0 : Math.round((total * SHARE_SCALE) / charged) / SHARE_SCALE;
+}
+
+/** Every merchant of the charged and pending sections, so one categorization batch covers the upload. */
+function listMerchants({ charged, pending }: ParsedStatement): string[] {
+  return [...charged, ...pending].map((row) => row.merchant);
 }
 
 function toReportStatement({ header }: ParsedStatement, sourceFileName: string): ReportStatement {

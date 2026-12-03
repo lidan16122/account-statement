@@ -4,8 +4,8 @@ import { collapseWhitespace, normalizeQuotes, stripBidiControls } from '../text/
 const LEGAL_SUFFIX = /\s+(?:בע"מ|בעמ|ltd\.?|inc\.?)$/u;
 
 /**
- * Lowercase, bidi-free, quote-normalized, whitespace-collapsed text. Rule keywords go
- * through the same function so both sides of a comparison look alike.
+ * Lowercase, bidi-free, quote-normalized, whitespace-collapsed text: the form a merchant name
+ * takes before it is compared or sent for categorization.
  */
 export function normalizeForMatching(text: string): string {
   return collapseWhitespace(normalizeQuotes(stripBidiControls(text)).toLowerCase());
@@ -13,7 +13,7 @@ export function normalizeForMatching(text: string): string {
 
 /**
  * The stable key of a merchant: its matching form with legal suffixes such as בע"מ removed.
- * Overrides (and later, user corrections) are keyed by it.
+ * One upload's rows that share a key are categorized once, and only the key is sent to the LLM.
  */
 export function toMerchantKey(merchant: string): string {
   let key = normalizeForMatching(merchant);

@@ -8,4 +8,6 @@ samples/
 **/*.log
 .env
 .env.*
+**/.env
+**/.env.*
 apps/web/

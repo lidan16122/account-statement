@@ -75,13 +75,12 @@ describe('layout', () => {
     ]);
   });
 
-  it('lists used categories by total, then empty ones, with bars relative to the largest', () => {
-    expect(buildBreakdownRows(categories).map((row) => [row.category.id, row.isEmpty, row.barWidth])).toEqual([
-      ['dining', false, '100.00%'],
-      ['misc', false, '100.00%'],
-      ['travel', false, '60.00%'],
-      ['fashion', false, '0.00%'],
-      ['books', true, '0.00%'],
+  it('lists only used categories, by total, with bars relative to the largest', () => {
+    expect(buildBreakdownRows(categories).map((row) => [row.category.id, row.barWidth])).toEqual([
+      ['dining', '100.00%'],
+      ['misc', '100.00%'],
+      ['travel', '60.00%'],
+      ['fashion', '0.00%'],
     ]);
   });
 });

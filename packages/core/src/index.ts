@@ -11,7 +11,13 @@ export {
   XLSX_MIME_TYPE,
 } from './constants/upload-contract.js';
 
-export { StatementError, TotalsMismatchError, UnknownFormatError, UnsupportedFileError } from './errors/statement-error.js';
+export {
+  CategorizationUnavailableError,
+  StatementError,
+  TotalsMismatchError,
+  UnknownFormatError,
+  UnsupportedFileError,
+} from './errors/statement-error.js';
 
 export { MINOR_UNITS_PER_MAJOR, parseAmountText, sumMinorUnits, toMinorUnits } from './money/minor-units.js';
 export { parseCurrencyText, toCurrencyCode, type CurrencyAmount } from './money/currency-text.js';
@@ -22,14 +28,9 @@ export { hasZipSignature, sumDeclaredUncompressedBytes } from './xlsx/zip-archiv
 export { parseIsracardStatement } from './parsing/isracard/isracard-parser.js';
 
 export { CATEGORY_CATALOG, FALLBACK_CATEGORY_ID, isCategoryId, type CategoryDefinition } from './categorize/category-catalog.js';
-export { Categorizer, createSeedCategorizer, type CategoryAssignment } from './categorize/categorizer.js';
-export {
-  EmptyCategoryOverrides,
-  MapCategoryOverrides,
-  parseCategoryOverrides,
-  type CategoryOverrides,
-} from './categorize/category-overrides.js';
-export { KeywordMatcher, parseKeywordRuleSet, type KeywordRuleSet } from './categorize/keyword-rules.js';
+export { CategoryAssignments, type CategoryAssignment } from './categorize/category-assignments.js';
+export { Categorizer } from './categorize/categorizer.js';
+export { UNKNOWN_CATEGORY_SUGGESTION, type CategorySuggester, type CategorySuggestion } from './categorize/category-suggester.js';
 export { normalizeForMatching, toMerchantKey } from './categorize/merchant-key.js';
 
 export { verifyTotals } from './report-model/totals-check.js';

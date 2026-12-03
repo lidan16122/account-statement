@@ -30,7 +30,16 @@ describe('ReportPage', () => {
     expect(screen.getByRole('button', { name: 'הורדת הדוח' })).toBeInTheDocument();
   });
 
-  it.each<ApiErrorCode>(['FILE_TOO_LARGE', 'UNSUPPORTED_FILE', 'UNKNOWN_FORMAT', 'TOTALS_MISMATCH', 'RATE_LIMITED', 'INTERNAL_ERROR', NETWORK_ERROR])(
+  it.each<ApiErrorCode>([
+    'FILE_TOO_LARGE',
+    'UNSUPPORTED_FILE',
+    'UNKNOWN_FORMAT',
+    'TOTALS_MISMATCH',
+    'CATEGORIZATION_UNAVAILABLE',
+    'RATE_LIMITED',
+    'INTERNAL_ERROR',
+    NETWORK_ERROR,
+  ])(
     'shows the Hebrew message for %s',
     async (code) => {
       render(<ReportPage service={new FakeReportService({ error: new ApiError(400, code, 'x') })} />);

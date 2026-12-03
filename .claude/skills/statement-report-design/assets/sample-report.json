@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "statement": {
     "issuer": "isracard",
     "cardName": "פלטינום",
@@ -38,7 +38,7 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "travel",
-          "categorySource": "rule",
+          "categorySource": "llm",
           "installment": {
             "number": 1,
             "total": 3
@@ -56,7 +56,7 @@
             "foreignWebsite"
           ],
           "categoryId": "travel",
-          "categorySource": "rule"
+          "categorySource": "llm"
         }
       ]
     },
@@ -77,7 +77,7 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "dining",
-          "categorySource": "rule"
+          "categorySource": "llm"
         },
         {
           "id": "700100007",
@@ -89,7 +89,7 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "dining",
-          "categorySource": "rule"
+          "categorySource": "llm"
         },
         {
           "id": "700100012",
@@ -101,7 +101,7 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "dining",
-          "categorySource": "rule"
+          "categorySource": "llm"
         }
       ]
     },
@@ -122,7 +122,7 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "fashion",
-          "categorySource": "rule",
+          "categorySource": "llm",
           "isRefund": true
         },
         {
@@ -135,7 +135,7 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "fashion",
-          "categorySource": "rule"
+          "categorySource": "llm"
         },
         {
           "id": "700100020",
@@ -147,16 +147,24 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "fashion",
-          "categorySource": "rule"
+          "categorySource": "llm"
         }
       ]
     },
     {
+      "id": "beauty",
+      "name": "קוסמטיקה וטיפוח",
+      "total": 0,
+      "share": 0,
+      "count": 0,
+      "transactions": []
+    },
+    {
       "id": "grocery",
       "name": "מזון וצריכה",
-      "total": 99776,
-      "share": 0.2569,
-      "count": 3,
+      "total": 69876,
+      "share": 0.1799,
+      "count": 2,
       "transactions": [
         {
           "id": "700100002",
@@ -168,7 +176,7 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "grocery",
-          "categorySource": "rule"
+          "categorySource": "llm"
         },
         {
           "id": "700100015",
@@ -180,8 +188,17 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "grocery",
-          "categorySource": "rule"
-        },
+          "categorySource": "llm"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "name": "עיצוב הבית",
+      "total": 29900,
+      "share": 0.077,
+      "count": 1,
+      "transactions": [
         {
           "id": "700100022",
           "purchaseDate": "2026-10-03",
@@ -191,8 +208,8 @@
           "chargedAmount": 29900,
           "chargeCurrency": "ILS",
           "flags": [],
-          "categoryId": "grocery",
-          "categorySource": "rule",
+          "categoryId": "home",
+          "categorySource": "llm",
           "installment": {
             "number": 2,
             "total": 6
@@ -201,24 +218,20 @@
       ]
     },
     {
+      "id": "electronics",
+      "name": "חשמל ומחשבים",
+      "total": 0,
+      "share": 0,
+      "count": 0,
+      "transactions": []
+    },
+    {
       "id": "transport",
       "name": "תחבורה ורכבים",
-      "total": 29875,
-      "share": 0.0769,
-      "count": 3,
+      "total": 6860,
+      "share": 0.0177,
+      "count": 2,
       "transactions": [
-        {
-          "id": "700100003",
-          "purchaseDate": "2026-10-28",
-          "merchant": "פז אפליקציה",
-          "originalAmount": 23015,
-          "originalCurrency": "ILS",
-          "chargedAmount": 23015,
-          "chargeCurrency": "ILS",
-          "flags": [],
-          "categoryId": "transport",
-          "categorySource": "rule"
-        },
         {
           "id": "700100011",
           "purchaseDate": "2026-10-19",
@@ -229,7 +242,7 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "transport",
-          "categorySource": "rule"
+          "categorySource": "llm"
         },
         {
           "id": "700100018",
@@ -241,7 +254,28 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "transport",
-          "categorySource": "rule"
+          "categorySource": "llm"
+        }
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "דלק, חשמל וגז",
+      "total": 23015,
+      "share": 0.0593,
+      "count": 1,
+      "transactions": [
+        {
+          "id": "700100003",
+          "purchaseDate": "2026-10-28",
+          "merchant": "פז אפליקציה",
+          "originalAmount": 23015,
+          "originalCurrency": "ILS",
+          "chargedAmount": 23015,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "energy",
+          "categorySource": "llm"
         }
       ]
     },
@@ -262,7 +296,7 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "leisure",
-          "categorySource": "rule"
+          "categorySource": "llm"
         },
         {
           "id": "700100017",
@@ -277,7 +311,7 @@
             "standingOrder"
           ],
           "categoryId": "leisure",
-          "categorySource": "rule"
+          "categorySource": "llm"
         },
         {
           "id": "700100021",
@@ -291,7 +325,7 @@
             "standingOrder"
           ],
           "categoryId": "leisure",
-          "categorySource": "rule"
+          "categorySource": "llm"
         }
       ]
     },
@@ -312,9 +346,17 @@
           "chargeCurrency": "ILS",
           "flags": [],
           "categoryId": "health",
-          "categorySource": "rule"
+          "categorySource": "llm"
         }
       ]
+    },
+    {
+      "id": "pets",
+      "name": "חיות מחמד",
+      "total": 0,
+      "share": 0,
+      "count": 0,
+      "transactions": []
     },
     {
       "id": "books",
@@ -325,11 +367,87 @@
       "transactions": []
     },
     {
+      "id": "telecom",
+      "name": "שירותי תקשורת",
+      "total": 9900,
+      "share": 0.0255,
+      "count": 1,
+      "transactions": [
+        {
+          "id": "700100016",
+          "purchaseDate": "2026-10-14",
+          "merchant": "פרטנר תקשורת",
+          "originalAmount": 9900,
+          "originalCurrency": "ILS",
+          "chargedAmount": 9900,
+          "chargeCurrency": "ILS",
+          "flags": [
+            "standingOrder"
+          ],
+          "categoryId": "telecom",
+          "categorySource": "llm"
+        }
+      ]
+    },
+    {
+      "id": "insurance",
+      "name": "ביטוח",
+      "total": 0,
+      "share": 0,
+      "count": 0,
+      "transactions": []
+    },
+    {
+      "id": "government",
+      "name": "עירייה וממשלה",
+      "total": 0,
+      "share": 0,
+      "count": 0,
+      "transactions": []
+    },
+    {
+      "id": "transfers",
+      "name": "העברת כספים",
+      "total": 15000,
+      "share": 0.0386,
+      "count": 1,
+      "transactions": [
+        {
+          "id": "700100019",
+          "purchaseDate": "2026-10-09",
+          "merchant": "העברה בBIT",
+          "originalAmount": 15000,
+          "originalCurrency": "ILS",
+          "chargedAmount": 15000,
+          "chargeCurrency": "ILS",
+          "flags": [],
+          "categoryId": "transfers",
+          "categorySource": "llm"
+        }
+      ]
+    },
+    {
+      "id": "cash",
+      "name": "משיכת מזומן",
+      "total": 0,
+      "share": 0,
+      "count": 0,
+      "transactions": []
+    },
+    {
+      "id": "forex",
+      "name": "מט״ח",
+      "total": 0,
+      "share": 0,
+      "count": 0,
+      "transactions": []
+    },
+    {
       "id": "misc",
       "name": "שונות",
-      "total": 42900,
-      "share": 0.1105,
-      "count": 4,
+      "total": 18000,
+      "share": 0.0463,
+      "count": 2,
       "transactions": [
         {
           "id": "700100008",
@@ -343,7 +461,7 @@
             "discount"
           ],
           "categoryId": "misc",
-          "categorySource": "rule",
+          "categorySource": "llm",
           "discountAmount": 2000
         },
         {
@@ -357,32 +475,6 @@
           "flags": [],
           "categoryId": "misc",
           "categorySource": "fallback"
-        },
-        {
-          "id": "700100016",
-          "purchaseDate": "2026-10-14",
-          "merchant": "פרטנר תקשורת",
-          "originalAmount": 9900,
-          "originalCurrency": "ILS",
-          "chargedAmount": 9900,
-          "chargeCurrency": "ILS",
-          "flags": [
-            "standingOrder"
-          ],
-          "categoryId": "misc",
-          "categorySource": "rule"
-        },
-        {
-          "id": "700100019",
-          "purchaseDate": "2026-10-09",
-          "merchant": "העברה בBIT",
-          "originalAmount": 15000,
-          "originalCurrency": "ILS",
-          "chargedAmount": 15000,
-          "chargeCurrency": "ILS",
-          "flags": [],
-          "categoryId": "misc",
-          "categorySource": "rule"
         }
       ]
     }
@@ -396,7 +488,7 @@
         "originalAmount": 6400,
         "originalCurrency": "ILS",
         "categoryId": "grocery",
-        "categorySource": "rule",
+        "categorySource": "llm",
         "flags": []
       }
     ]

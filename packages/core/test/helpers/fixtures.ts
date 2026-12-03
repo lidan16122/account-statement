@@ -33,3 +33,12 @@ export function expectStatementError(action: () => unknown, code: ErrorCode): vo
   expect(caught).toBeInstanceOf(StatementError);
   expect((caught as StatementError).code).toBe(code);
 }
+
+export async function expectStatementRejection(action: () => Promise<unknown>, code: ErrorCode): Promise<void> {
+  const caught: unknown = await action().then(
+    () => undefined,
+    (error: unknown) => error,
+  );
+  expect(caught).toBeInstanceOf(StatementError);
+  expect((caught as StatementError).code).toBe(code);
+}

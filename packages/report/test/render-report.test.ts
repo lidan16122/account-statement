@@ -26,6 +26,15 @@ describe('renderReportHtml with the skill sample', () => {
     expect(html).toContain('--cat-travel: #2E8FD6;');
   });
 
+  it('lists only the categories with transactions in the breakdown, and names the empty ones once', () => {
+    const breakdown = /<ol class="breakdown"[\s\S]*?<\/ol>/.exec(html)?.[0] ?? '';
+    const used = sample.categories.filter((category) => category.count > 0);
+    expect(breakdown.match(/<li /g)).toHaveLength(used.length);
+    expect(breakdown).not.toContain('class="empty"');
+    const emptyNames = sample.categories.filter((category) => category.count === 0).map((category) => category.name);
+    expect(html).toContain(`<p class="empty-note">ללא עסקאות החודש: ${emptyNames.join(', ')}.</p>`);
+  });
+
   it('has no external references, scripts or links', () => {
     expect(html).not.toMatch(/https?:\/\//i);
     expect(html).not.toMatch(/url\((?!["']?data:)/i);

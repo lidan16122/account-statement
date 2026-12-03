@@ -7,8 +7,9 @@ import { buildReportModel } from './build-report-model.js';
 /**
  * The whole pipeline from xlsx bytes to a verified report model: read the sheet, parse the
  * Isracard layout, check the totals, categorize. The API and the local render script share it.
+ * Async because categorizing waits on the categorizer's LLM.
  */
-export function createReportModelFromXlsx(bytes: Uint8Array, sourceFileName: string, categorizer: Categorizer): ReportModel {
+export async function createReportModelFromXlsx(bytes: Uint8Array, sourceFileName: string, categorizer: Categorizer): Promise<ReportModel> {
   const statement = parseIsracardStatement(readSheetGrid(bytes));
-  return buildReportModel(statement, categorizer, sourceFileName);
+  return await buildReportModel(statement, categorizer, sourceFileName);
 }

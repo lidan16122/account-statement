@@ -5,7 +5,7 @@ import { formatShare } from '../format/ratios.js';
 import { buildBreakdownRows, type BreakdownRow } from '../layout/report-layout.js';
 import { categoryAnchorId, categoryColorStyle, Num } from './primitives.js';
 
-/** The list of all nine categories with amount, share and bar; used ones link to their group. */
+/** The categories with transactions, each with amount, share and bar, linking to its group. */
 export function Breakdown({ categories }: { readonly categories: readonly ReportCategory[] }) {
   return (
     <ol className="breakdown" aria-label={COPY.breakdownAriaLabel}>
@@ -16,39 +16,22 @@ export function Breakdown({ categories }: { readonly categories: readonly Report
   );
 }
 
-function BreakdownItem({ row }: { readonly row: BreakdownRow }) {
-  const { category, isEmpty } = row;
-  if (isEmpty) {
-    return (
-      <li className="empty" style={categoryColorStyle(category.id)}>
-        <div className="bd-row">
-          <BreakdownCells row={row} />
-        </div>
-      </li>
-    );
-  }
+function BreakdownItem({ row: { category, barWidth } }: { readonly row: BreakdownRow }) {
   return (
     <li style={categoryColorStyle(category.id)}>
       <a className="bd-row" href={`#${categoryAnchorId(category.id)}`}>
-        <BreakdownCells row={row} />
+        <span className="sw" aria-hidden="true" />
+        <span className="bd-name">{category.name}</span>
+        <span className="bd-amt">
+          <Num>{formatMoney(category.total, Currency.ILS)}</Num>
+        </span>
+        <span className="bd-pct">
+          <Num>{formatShare(category.share)}</Num>
+        </span>
+        <span className="bar" aria-hidden="true">
+          <span style={{ width: barWidth }} />
+        </span>
       </a>
     </li>
-  );
-}
-
-function BreakdownCells({ row }: { readonly row: BreakdownRow }) {
-  const { category, isEmpty, barWidth } = row;
-  return (
-    <>
-      <span className="sw" aria-hidden="true" />
-      <span className="bd-name">{category.name}</span>
-      <span className="bd-amt">
-        <Num>{formatMoney(category.total, Currency.ILS)}</Num>
-      </span>
-      <span className="bd-pct">{isEmpty ? null : <Num>{formatShare(category.share)}</Num>}</span>
-      <span className="bar" aria-hidden="true">
-        <span style={{ width: barWidth }} />
-      </span>
-    </>
   );
 }
