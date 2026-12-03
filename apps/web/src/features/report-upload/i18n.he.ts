@@ -23,6 +23,7 @@ export const uploadErrorText: Readonly<Record<ApiErrorCode, string>> = {
   [ErrorCode.UnsupportedFile]: 'אפשר להעלות רק קובץ Excel בפורמט xlsx.',
   [ErrorCode.UnknownFormat]: 'הקובץ לא נראה כמו פירוט עסקאות של ישראכרט. ודאו שהורדתם את הקובץ הנכון.',
   [ErrorCode.TotalsMismatch]: 'סכום העסקאות בקובץ לא תואם את סה״כ החיוב שבו, ולכן לא הופק דוח. נסו להוריד את הקובץ מחדש.',
+  [ErrorCode.CategorizationUnavailable]: 'לא הצלחנו לסווג את העסקאות כרגע, ולכן לא הופק דוח. נסו שוב בעוד דקה.',
   [ErrorCode.RateLimited]: 'נשלחו יותר מדי קבצים בזמן קצר. נסו שוב בעוד דקה.',
   [ErrorCode.NotFound]: 'השירות לא נמצא. רעננו את הדף ונסו שוב.',
   [ErrorCode.InternalError]: 'משהו השתבש בהפקת הדוח. נסו שוב.',

@@ -2,21 +2,25 @@ import 'reflect-metadata';
 import type { LoggerService } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { MAX_UPLOAD_BYTES } from '@statement/core';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { MAX_UPLOAD_BYTES, type CategorySuggester } from '@statement/core';
+import { readFileSync } from 'node:fs';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { utils, write } from 'xlsx';
 import { FIXTURE_CHARGED_ROWS, FIXTURE_PENDING_ROW } from '../../../packages/core/test/fixtures/isracard-fixture-rows.js';
+import { FailingSuggester, FIXTURE_CATEGORY_ANSWERS, RecordingSuggester } from '../../../packages/core/test/helpers/fake-suggester.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
+import { LlmCategorySuggester } from '../src/bll/services/llm-category-suggester.service.js';
+import { LlmFailureReason, LlmRequestError } from '../src/bll/external/llm-request.error.js';
 import { loadAppConfig, type AppConfig } from '../src/config/app.config.js';
-import { loadCategoryOverrides } from '../src/config/category-overrides.loader.js';
+import { CATEGORY_SUGGESTER } from '../src/models/constants.js';
+import { FakeLlmClient, readSentMerchants } from './llm/fake-llm-client.js';
 
 const FIXTURES_DIR = new URL('../../../packages/core/test/fixtures/', import.meta.url);
 const ENDPOINT = '/api/reports';
+/** A placeholder key: every test either replaces the suggester or never uploads, so nothing reaches Gemini. */
+const TEST_ENV = { LLM_API_KEY: 'test-only-key' };
 
 function readFixture(fileName: string): Buffer {
   return readFileSync(new URL(fileName, FIXTURES_DIR));
@@ -48,16 +52,33 @@ class RecordingLogger implements LoggerService {
   }
 }
 
-async function createApp(logger: LoggerService, overrides: Partial<AppConfig> = {}): Promise<NestExpressApplication> {
-  const config = { ...loadAppConfig({}), ...overrides };
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(config)] })
-    .setLogger(logger)
-    .compile();
+/**
+ * The app with a fake suggester in place of Gemini (the fixture's answers by default). Pass null
+ * to keep the real one, for tests that check the wiring without uploading.
+ */
+async function createApp(
+  logger: LoggerService,
+  overrides: Partial<AppConfig> = {},
+  suggester: CategorySuggester | null = new RecordingSuggester(),
+): Promise<NestExpressApplication> {
+  const config = { ...loadAppConfig(TEST_ENV), ...overrides };
+  const builder = Test.createTestingModule({ imports: [AppModule.register(config)] });
+  const withSuggester = suggester ? builder.overrideProvider(CATEGORY_SUGGESTER).useValue(suggester) : builder;
+  const moduleRef = await withSuggester.setLogger(logger).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger });
   configureApp(app, config);
   await app.init();
   return app;
 }
+
+/** The table row of a merchant inside one category group of the rendered report, or '' when it is not there. */
+function findRowInGroup(html: string, categoryId: string, merchant: string): string {
+  const group = new RegExp(`<section class="group" id="cat-${categoryId}"[\\s\\S]*?</section>`).exec(html)?.[0] ?? '';
+  return new RegExp(`<tr>(?:(?!</tr>)[\\s\\S])*${merchant}[\\s\\S]*?</tr>`).exec(group)?.[0] ?? '';
+}
+
+/** Statement values that must never reach the logs or the LLM. */
+const HOLDER_CARD_AND_AMOUNTS = ['ישראלה ישראלי', 'טיטניום', '9876', '1,706.30', '170630', '1706.3', '18000', '180.00'];
 
 function buildForeignWorkbook(): Buffer {
   const workbook = utils.book_new();
@@ -163,43 +184,111 @@ describe('rate limiting', () => {
   });
 });
 
-describe('category overrides file', () => {
-  const logger = new RecordingLogger();
-  const overridesDir = mkdtempSync(join(tmpdir(), 'statement-overrides-'));
-  const overridesFile = join(overridesDir, 'category-overrides.json');
-  let app: NestExpressApplication;
-
-  beforeAll(async () => {
-    writeFileSync(overridesFile, JSON.stringify({ version: 1, overrides: { 'סטודיו נועה': 'leisure' } }));
-    app = await createApp(logger, { categoryOverridesFile: overridesFile });
-  });
-
-  afterAll(async () => {
-    await app.close();
-    rmSync(overridesDir, { recursive: true, force: true });
-  });
-
-  it('moves a merchant no rule knows into the category the overrides file gives it', async () => {
-    const response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', readFixture('isracard-sample.xlsx'), 'a.xlsx');
-    const leisureGroup = /<section class="group" id="cat-leisure"[\s\S]*?<\/section>/.exec(response.text)?.[0] ?? '';
-    const studioRow = /<tr>(?:(?!<\/tr>)[\s\S])*סטודיו נועה[\s\S]*?<\/tr>/.exec(leisureGroup)?.[0] ?? '';
-    expect(studioRow).not.toBe('');
-    expect(studioRow).not.toContain('tag-review');
-  });
-
-  it('logs how many overrides it loaded, never which merchants', () => {
-    const logs = logger.lines.join('\n');
-    expect(logs).toContain('1 category overrides loaded');
-    expect(logs).not.toContain('סטודיו נועה');
+describe('the configured LLM', () => {
+  it('is the suggester the app uses, and the startup log names provider and model, never the key', async () => {
+    const logger = new RecordingLogger();
+    const app = await createApp(logger, {}, null);
+    try {
+      expect(app.get(CATEGORY_SUGGESTER)).toBeInstanceOf(LlmCategorySuggester);
+      const logs = logger.lines.join('\n');
+      expect(logs).toContain('LLM categorization: gemini, gemini-3.5-flash-lite');
+      expect(logs).not.toContain(TEST_ENV.LLM_API_KEY);
+    } finally {
+      await app.close();
+    }
   });
 });
 
-describe('loadCategoryOverrides', () => {
-  it('returns no overrides when no file is configured', () => {
-    expect(loadCategoryOverrides(undefined).size).toBe(0);
+describe('LLM categorization', () => {
+  const sample = () => readFixture('isracard-sample.xlsx');
+  const fixtureMerchantKeys = Object.keys(FIXTURE_CATEGORY_ANSWERS);
+
+  describe('with a suggester that answers', () => {
+    const suggester = new RecordingSuggester();
+    let response: request.Response;
+
+    beforeAll(async () => {
+      const app = await createApp(new RecordingLogger(), {}, suggester);
+      response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', sample(), 'a.xlsx');
+      await app.close();
+    });
+
+    it('asks about every distinct merchant once per upload', () => {
+      expect(suggester.batches).toEqual([fixtureMerchantKeys]);
+    });
+
+    it('puts each merchant in the category it got, and an "unknown" one in misc with the review tag', () => {
+      expect(response.status).toBe(200);
+      expect(findRowInGroup(response.text, 'energy', 'פזגז שירותים')).not.toBe('');
+      const partnerRow = findRowInGroup(response.text, 'telecom', 'פרטנר תקשורת');
+      expect(partnerRow).not.toBe('');
+      expect(partnerRow).not.toContain('tag-review');
+      expect(findRowInGroup(response.text, 'misc', 'סטודיו נועה')).toContain('tag-review');
+    });
   });
 
-  it('fails fast when the configured file is missing', () => {
-    expect(() => loadCategoryOverrides(join(tmpdir(), 'no-such-overrides-file.json'))).toThrow();
+  it('answers 503 CATEGORIZATION_UNAVAILABLE and no report when the suggester fails', async () => {
+    const logger = new RecordingLogger();
+    const app = await createApp(logger, {}, new FailingSuggester());
+    try {
+      const response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', sample(), 'a.xlsx');
+      expect(response.status).toBe(503);
+      expect(response.headers['content-type']).toContain('application/json');
+      expect(response.body).toEqual({ status: 503, code: 'CATEGORIZATION_UNAVAILABLE', message: expect.any(String) });
+      expect(logger.lines.join('\n')).toContain('CATEGORIZATION_UNAVAILABLE: the category suggester could not answer');
+    } finally {
+      await app.close();
+    }
+  });
+
+  describe('through the LLM suggester and a fake LLM client', () => {
+    const logger = new RecordingLogger();
+    const client = new FakeLlmClient((sent) => ({
+      categories: readSentMerchants(sent).map(({ id, name }) => ({ id, category: FIXTURE_CATEGORY_ANSWERS[name] ?? 'unknown' })),
+    }));
+    let response: request.Response;
+
+    beforeAll(async () => {
+      const app = await createApp(logger, {}, new LlmCategorySuggester(client, 1_000));
+      response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', sample(), 'a.xlsx');
+      await app.close();
+    });
+
+    it('sends the LLM the merchant names only, never the holder, the card or amounts', () => {
+      expect(response.status).toBe(200);
+      expect(client.requests).toHaveLength(1);
+      const sentRequest = client.requests[0]!;
+      expect(readSentMerchants(sentRequest).map((merchant) => merchant.name)).toEqual(fixtureMerchantKeys);
+      const sent = JSON.stringify(sentRequest);
+      for (const value of HOLDER_CARD_AND_AMOUNTS) {
+        expect(sent, value).not.toContain(value);
+      }
+    });
+
+    it('logs how many merchants it sent and categorized, never which', () => {
+      const logs = logger.lines.join('\n');
+      expect(logs).toContain('LLM categorization: 15 merchants sent in 1 request, 14 categorized, 1 unknown');
+      for (const value of ['סטודיו נועה', 'פזגז', ...HOLDER_CARD_AND_AMOUNTS]) {
+        expect(logs, value).not.toContain(value);
+      }
+    });
+  });
+
+  it('tries the LLM twice after a server error, then answers 503', async () => {
+    const client = new FakeLlmClient(() => {
+      throw new LlmRequestError(LlmFailureReason.HttpError, 500);
+    });
+    const logger = new RecordingLogger();
+    const app = await createApp(logger, {}, new LlmCategorySuggester(client, 1_000));
+    try {
+      const response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', sample(), 'a.xlsx');
+      expect(response.status).toBe(503);
+      expect(client.requests).toHaveLength(2);
+      const logs = logger.lines.join('\n');
+      expect(logs).toContain('LLM categorization retrying: http_error (HTTP 500)');
+      expect(logs).toContain('LLM categorization failed: http_error (HTTP 500)');
+    } finally {
+      await app.close();
+    }
   });
 });

@@ -14,11 +14,12 @@ export class ReportService {
 
   /**
    * Parse, verify, categorize and render one statement. Throws core's StatementError for files
-   * that are not readable, not recognized, or do not add up. Parsing a ≤5 MB export takes
-   * milliseconds, so it runs inline rather than on a worker thread.
+   * that are not readable, not recognized, or do not add up, and when the LLM cannot categorize
+   * them. Parsing a ≤5 MB export takes milliseconds, so it runs inline rather than on a worker
+   * thread; categorizing waits on the LLM, at most two attempts of its timeout per batch.
    */
   async createReport(upload: UploadedXlsx): Promise<RenderedReport> {
-    const model = createReportModelFromXlsx(upload.bytes, upload.originalName, this.categorizer);
+    const model = await createReportModelFromXlsx(upload.bytes, upload.originalName, this.categorizer);
     return {
       html: renderReportHtml(model),
       fileName: `${REPORT_FILE_PREFIX}${model.statement.billingMonth}${REPORT_FILE_EXTENSION}`,

@@ -10,7 +10,6 @@ export interface StripeSegment {
 /** One row of the breakdown list. */
 export interface BreakdownRow {
   readonly category: ReportCategory;
-  readonly isEmpty: boolean;
   readonly barWidth: string;
 }
 
@@ -25,17 +24,14 @@ export function buildStripeSegments(categories: readonly ReportCategory[]): Stri
 }
 
 /**
- * Breakdown: categories with transactions first, by total descending, then empty categories in
- * the fixed order. Bars are relative to the largest total.
+ * Breakdown: only the categories with transactions, by total descending; with twenty categories the
+ * empty ones would bury the rest, so they appear only in the empty-note line. Bars are relative to
+ * the largest total.
  */
 export function buildBreakdownRows(categories: readonly ReportCategory[]): BreakdownRow[] {
   const used = sortByTotalDescending(categories.filter(hasTransactions));
-  const empty = categories.filter((category) => !hasTransactions(category));
   const largestTotal = Math.max(0, ...used.map((category) => category.total));
-  return [
-    ...used.map((category) => ({ category, isEmpty: false, barWidth: formatWidth(category.total, largestTotal, BAR_WIDTH_DECIMALS) })),
-    ...empty.map((category) => ({ category, isEmpty: true, barWidth: formatWidth(0, largestTotal, BAR_WIDTH_DECIMALS) })),
-  ];
+  return used.map((category) => ({ category, barWidth: formatWidth(category.total, largestTotal, BAR_WIDTH_DECIMALS) }));
 }
 
 /** True when the category has at least one charged transaction this month. */

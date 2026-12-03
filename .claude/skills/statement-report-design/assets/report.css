@@ -30,11 +30,22 @@
   --cat-travel: #2E8FD6;
   --cat-dining: #EE7A2F;
   --cat-fashion: #D9559B;
+  --cat-beauty: #B553C9;
   --cat-grocery: #3CA65A;
+  --cat-home: #9A8A2E;
+  --cat-electronics: #7A5AD8;
   --cat-transport: #5767DB;
+  --cat-energy: #17A2C2;
   --cat-leisure: #D9A21A;
   --cat-health: #DB4747;
+  --cat-pets: #9A6236;
   --cat-books: #1EA393;
+  --cat-telecom: #57738F;
+  --cat-insurance: #2D4A8A;
+  --cat-government: #9E3550;
+  --cat-transfers: #79B12E;
+  --cat-cash: #2B7A52;
+  --cat-forex: #19707F;
   --cat-misc: #8B94A7;
 }
 @media (prefers-color-scheme: dark) {
@@ -55,11 +66,22 @@
     --cat-travel: #4FA8EC;
     --cat-dining: #F6934E;
     --cat-fashion: #EA75B3;
+    --cat-beauty: #CC77DD;
     --cat-grocery: #56C075;
+    --cat-home: #BCAB4C;
+    --cat-electronics: #9A80EF;
     --cat-transport: #7C89F2;
+    --cat-energy: #3DBEDC;
     --cat-leisure: #EDC044;
     --cat-health: #EE6767;
+    --cat-pets: #C08658;
     --cat-books: #38BEAD;
+    --cat-telecom: #7E9AB6;
+    --cat-insurance: #4D6DB3;
+    --cat-government: #C95F7A;
+    --cat-transfers: #94CC4A;
+    --cat-cash: #4FA677;
+    --cat-forex: #3E9AAA;
     --cat-misc: #A3ABBB;
   }
 }
@@ -122,10 +144,6 @@ a.bd-row:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
 .bd-pct { color: var(--muted); font-size: 13px; text-align: left; }
 .bar { grid-column: 2 / -1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--c) 14%, transparent); }
 .bar span { display: block; height: 100%; border-radius: 2px; background: var(--c); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.breakdown li.empty { color: var(--faint); }
-.breakdown li.empty .bd-name { font-weight: 400; }
-.breakdown li.empty .sw { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); }
-.breakdown li.empty .bar { display: none; }
 
 /* ---------- category groups ---------- */
 .group { background: var(--surface); border-radius: 12px; overflow: hidden; margin-top: 14px; }

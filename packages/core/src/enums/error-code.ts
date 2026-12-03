@@ -7,6 +7,8 @@ export const ErrorCode = {
   UnsupportedFile: 'UNSUPPORTED_FILE',
   UnknownFormat: 'UNKNOWN_FORMAT',
   TotalsMismatch: 'TOTALS_MISMATCH',
+  /** The LLM that categorizes the merchants could not answer, so no report was built. */
+  CategorizationUnavailable: 'CATEGORIZATION_UNAVAILABLE',
   RateLimited: 'RATE_LIMITED',
   NotFound: 'NOT_FOUND',
   InternalError: 'INTERNAL_ERROR',

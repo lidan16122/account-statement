@@ -34,25 +34,36 @@ Base palette (light / dark), defined as CSS variables in `report.css`:
 | `--surface` | #FFFFFF | #181E29 | group panels |
 | `--ink` | #172033 | #E7EAF1 | main text |
 | `--muted` | #5E6779 | #A2AABA | secondary text, dates, tags |
-| `--faint` | #8A92A3 | #737C8E | empty categories, struck prices |
+| `--faint` | #8A92A3 | #737C8E | struck prices, review-tag outline |
 | `--rule` | #DDE2E9 | #283041 | dividers, tag outlines |
 | `--card` | #1A2234 | #222B3F | the card face |
 | `--gold` | #D6B565 | #DDBF74 | card tier name, chip |
 | `--save` | #2F8F4E | #5CC67E | refunds, discounts, verification check |
 
-Categories, in the fixed order the user chose. The `id` is the stable key used in CSS variables (`--cat-{id}`) and anchors (`#cat-{id}`):
+Categories, in the fixed order the user chose. The names are MAX's public category list (without MAX's own card products), so they match a scheme Israeli cardholders know; generated text writes מט״ח with gershayim. The `id` is the stable key used in CSS variables (`--cat-{id}`) and anchors (`#cat-{id}`):
 
 | # | id | Name | Light | Dark |
 |---|---|---|---|---|
 | 1 | travel | טיסות ותיירות | #2E8FD6 | #4FA8EC |
 | 2 | dining | מסעדות, קפה וברים | #EE7A2F | #F6934E |
 | 3 | fashion | אופנה | #D9559B | #EA75B3 |
-| 4 | grocery | מזון וצריכה | #3CA65A | #56C075 |
-| 5 | transport | תחבורה ורכבים | #5767DB | #7C89F2 |
-| 6 | leisure | פנאי, בידור וספורט | #D9A21A | #EDC044 |
-| 7 | health | רפואה ובתי מרקחת | #DB4747 | #EE6767 |
-| 8 | books | ספרים ודפוס | #1EA393 | #38BEAD |
-| 9 | misc | שונות | #8B94A7 | #A3ABBB |
+| 4 | beauty | קוסמטיקה וטיפוח | #B553C9 | #CC77DD |
+| 5 | grocery | מזון וצריכה | #3CA65A | #56C075 |
+| 6 | home | עיצוב הבית | #9A8A2E | #BCAB4C |
+| 7 | electronics | חשמל ומחשבים | #7A5AD8 | #9A80EF |
+| 8 | transport | תחבורה ורכבים | #5767DB | #7C89F2 |
+| 9 | energy | דלק, חשמל וגז | #17A2C2 | #3DBEDC |
+| 10 | leisure | פנאי, בידור וספורט | #D9A21A | #EDC044 |
+| 11 | health | רפואה ובתי מרקחת | #DB4747 | #EE6767 |
+| 12 | pets | חיות מחמד | #9A6236 | #C08658 |
+| 13 | books | ספרים ודפוס | #1EA393 | #38BEAD |
+| 14 | telecom | שירותי תקשורת | #57738F | #7E9AB6 |
+| 15 | insurance | ביטוח | #2D4A8A | #4D6DB3 |
+| 16 | government | עירייה וממשלה | #9E3550 | #C95F7A |
+| 17 | transfers | העברת כספים | #79B12E | #94CC4A |
+| 18 | cash | משיכת מזומן | #2B7A52 | #4FA677 |
+| 19 | forex | מט״ח | #19707F | #3E9AAA |
+| 20 | misc | שונות | #8B94A7 | #A3ABBB |
 
 Category colors only ever identify a category: swatch, stripe segment, group edge, tinted group header, breakdown bar, pending dot. Text is never placed on a category color. Adding a category means adding its color to both the light and dark sets.
 
@@ -70,8 +81,8 @@ Dark mode follows `prefers-color-scheme`; the dark tokens are already in `report
 │ breakdown, sorted by amount  │ ┌──── card ────────────┐   │
 │ ■ name        ₪amount   %    │ │ tier           chip  │   │
 │ ▬▬▬▬▬▬▬ bar                  │ │ לחיוב ב-…            │   │
-│ …                            │ │ ₪3,883.56            │   │
-│ □ empty category  ₪0.00      │ │ holder     •••• 1234 │   │
+│ …   (non-empty only)         │ │ ₪3,883.56            │   │
+│                              │ │ holder     •••• 1234 │   │
 │                              │ │▓▓▓▓▓ stripe ▓▓▓▓▓▓▓▓▓│   │
 ├──────────────────────────────┴────────────────────────────┤
 │ ▌group: travel      (fixed order, non-empty only)         │
@@ -92,7 +103,7 @@ Copy markup from `reference.html`. The behavior that isn't obvious from the mark
 
 **Card stripe.** One `<span>` per category whose total is > 0, ordered by total descending, `width` = category total ÷ sum of positive category totals. A category whose refunds bring it to ≤ 0 is left out of the stripe.
 
-**Breakdown.** One `<li>` for each of the 9 categories. Categories with transactions come first, sorted by total descending, as `<a class="bd-row" href="#cat-{id}">`. Empty categories follow in fixed order as `<li class="empty">` with a `<div class="bd-row">` (not a link) and no percentage. Bar width is relative to the largest category total.
+**Breakdown.** One `<li>` for each category with transactions, sorted by total descending, as `<a class="bd-row" href="#cat-{id}">`. Empty categories are left out: with twenty categories they would bury the ones that matter, and the empty-note line after the groups already names them. Bar width is relative to the largest category total.
 
 **Category group.** Rendered only for categories with at least one transaction, in the fixed category order (not by amount, so each category stays in the same place every month):
 
@@ -171,13 +182,13 @@ A foreign website is not the same as a foreign currency: Netflix or Shein can be
 
 ## Report model
 
-`sample-report.json` is the contract between the domain layer and the renderer (`schemaVersion` 2):
+`sample-report.json` is the contract between the domain layer and the renderer (`schemaVersion` 3):
 
 - **Units:** every money field is an integer number of agorot (minor units of its currency; cents for a USD `originalAmount`): `statement.creditLimit`, `statement.creditRemaining`, `totals.charged`, `totals.sourceTotal`, `categories[].total`, each transaction's `originalAmount`, `chargedAmount` and `discountAmount`, `pending.total` and each pending `originalAmount`. `share` is the only fractional number: a ratio from 0 to 1 with four decimals. Version 1 used decimal shekels.
 - `statement`: `issuer`, `cardName`, `last4`, `holder`, `billingMonth` (yyyy-MM), `billingMonthLabel`, `chargeDate` (ISO), `isFinal`, `creditLimit`, `creditRemaining`, `creditLimitScope`, `sourceFileName`.
 - `totals`: `charged`, `transactionCount`, `sourceTotal` (the total row in the source file), `verified`.
-- `categories`: all 9 in fixed order, each with `id`, `name`, `total`, `share` (0–1), `count`, `transactions`.
-- Transaction: `id` (voucher number, string), `purchaseDate`, `merchant`, `originalAmount`, `originalCurrency`, `chargedAmount`, `chargeCurrency`, `flags` (`foreignWebsite`, `standingOrder`, `discount`), optional `installment` {`number`, `total`}, optional `discountAmount`, optional `isRefund`, `categoryId`, `categorySource` (`rule`, `override`, `issuer`, `fallback`).
+- `categories`: all 20 in fixed order, empty ones included, each with `id`, `name`, `total`, `share` (0–1), `count`, `transactions`.
+- Transaction: `id` (voucher number, string), `purchaseDate`, `merchant`, `originalAmount`, `originalCurrency`, `chargedAmount`, `chargeCurrency`, `flags` (`foreignWebsite`, `standingOrder`, `discount`), optional `installment` {`number`, `total`}, optional `discountAmount`, optional `isRefund`, `categoryId`, `categorySource` (`llm`: the LLM chose it; `issuer`: reserved for a category the card issuer states; `fallback`: the LLM could not place the merchant, so it sits in misc). Only `fallback` changes the markup (the review tag).
 - `pending`: `total` and `transactions` (no charged amount).
 
 ## Motion, accessibility, print

@@ -11,13 +11,16 @@ export interface ReportModel {
   readonly schemaVersion: typeof REPORT_SCHEMA_VERSION;
   readonly statement: ReportStatement;
   readonly totals: ReportTotals;
-  /** All nine categories, in the fixed order, including empty ones. */
+  /** All twenty categories, in the fixed order, including empty ones. */
   readonly categories: readonly ReportCategory[];
   readonly pending: ReportPending;
 }
 
-/** Version 2: amounts became integer agorot (version 1 used decimal shekels). */
-export const REPORT_SCHEMA_VERSION = 2;
+/**
+ * Version 3: twenty categories (MAX's list) chosen by the LLM, so the sources are llm, issuer and
+ * fallback. Version 2 made amounts integer agorot; version 1 used decimal shekels.
+ */
+export const REPORT_SCHEMA_VERSION = 3;
 
 export interface ReportStatement {
   readonly issuer: Issuer;
