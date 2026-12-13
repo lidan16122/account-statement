@@ -1,4 +1,4 @@
-import { ErrorCode, MAX_UPLOAD_BYTES, XLSX_EXTENSION } from '@statement/core/contracts';
+import { ErrorCode, findFormatByFileName, MAX_UPLOAD_BYTES } from '@statement/core/contracts';
 
 const CONTENT_DISPOSITION_FILE_NAME = /filename="(?<fileName>[^"]+)"/;
 
@@ -7,7 +7,7 @@ const CONTENT_DISPOSITION_FILE_NAME = /filename="(?<fileName>[^"]+)"/;
  * the answer at once. The API checks again; this is a convenience, not a guard.
  */
 export function findUploadProblem(file: Pick<File, 'name' | 'size'>): ErrorCode | undefined {
-  if (!file.name.toLowerCase().endsWith(XLSX_EXTENSION)) {
+  if (findFormatByFileName(file.name) === undefined) {
     return ErrorCode.UnsupportedFile;
   }
   if (file.size > MAX_UPLOAD_BYTES) {

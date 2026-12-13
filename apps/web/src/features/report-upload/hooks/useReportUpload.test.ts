@@ -22,6 +22,16 @@ describe('useReportUpload', () => {
     expect(service.uploadedFiles).toHaveLength(1);
   });
 
+  it('uploads a pdf statement like an xlsx one', async () => {
+    const service = new FakeReportService();
+    const { result } = renderHook(() => useReportUpload(service));
+
+    await act(() => result.current.uploadFile(makeFile('charges-march.PDF')));
+
+    expect(result.current.state).toMatchObject({ status: 'ready', fileName: 'charges-march.PDF' });
+    expect(service.uploadedFiles).toHaveLength(1);
+  });
+
   it('ends failed with the API error code', async () => {
     const service = new FakeReportService({ error: new ApiError(422, 'TOTALS_MISMATCH', 'no') });
     const { result } = renderHook(() => useReportUpload(service));
@@ -31,7 +41,7 @@ describe('useReportUpload', () => {
     expect(result.current.state).toEqual({ status: 'failed', fileName: 'nov.xlsx', errorCode: 'TOTALS_MISMATCH' });
   });
 
-  it('rejects a non-xlsx file without calling the API', async () => {
+  it('rejects a file that is neither xlsx nor pdf without calling the API', async () => {
     const service = new FakeReportService();
     const { result } = renderHook(() => useReportUpload(service));
 

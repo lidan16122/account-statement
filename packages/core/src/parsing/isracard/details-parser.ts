@@ -62,7 +62,8 @@ function parseDiscountAmount(line: string): MinorUnits | undefined {
   return amountText === undefined ? undefined : parseCurrencyText(amountText)?.amount;
 }
 
-function parseInstallment(line: string): Installment | undefined {
+/** Read "תשלום 2 מתוך 6" as an installment; undefined when the text is not a valid one. */
+export function parseInstallment(line: string): Installment | undefined {
   const groups = INSTALLMENT_PATTERN.exec(line)?.groups;
   const installment = { number: Number(groups?.['number']), total: Number(groups?.['total']) };
   const isValid = installment.number >= 1 && installment.number <= installment.total;

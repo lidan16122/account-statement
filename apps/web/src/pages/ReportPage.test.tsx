@@ -51,13 +51,13 @@ describe('ReportPage', () => {
     },
   );
 
-  it('tells the user at once when the file is not xlsx', async () => {
+  it('tells the user at once when the file is neither xlsx nor pdf', async () => {
     const service = new FakeReportService();
     render(<ReportPage service={service} />);
 
-    await userEvent.upload(screen.getByLabelText('קובץ פירוט עסקאות'), makeFile('statement.pdf'), { applyAccept: false });
+    await userEvent.upload(screen.getByLabelText('קובץ פירוט עסקאות'), makeFile('statement.csv'), { applyAccept: false });
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('אפשר להעלות רק קובץ Excel בפורמט xlsx.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('אפשר להעלות רק קובץ Excel בפורמט xlsx או קובץ PDF.');
     expect(service.uploadedFiles).toHaveLength(0);
   });
 });

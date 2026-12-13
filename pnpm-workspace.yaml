@@ -4,5 +4,8 @@ packages:
 allowBuilds:
   esbuild: true
   '@swc/core': true
+# pdf.js only needs a canvas to draw pages; the app reads their text, so the native binary stays out.
+ignoredOptionalDependencies:
+  - '@napi-rs/canvas'
 minimumReleaseAgeExclude:
   - primeicons@8.1.0

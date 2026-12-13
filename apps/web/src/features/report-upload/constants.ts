@@ -1,12 +1,14 @@
-import { MAX_UPLOAD_BYTES, XLSX_EXTENSION, XLSX_MIME_TYPE } from '@statement/core/contracts';
+import { MAX_UPLOAD_BYTES, STATEMENT_FILE_TYPES } from '@statement/core/contracts';
 
 const BYTES_PER_MEGABYTE = 1024 * 1024;
 
 /** The upload limit in whole megabytes, for messages. */
 export const MAX_UPLOAD_MEGABYTES = MAX_UPLOAD_BYTES / BYTES_PER_MEGABYTE;
 
-/** The file picker's `accept`: the extension and the MIME type, since browsers differ. */
-export const XLSX_ACCEPT = `${XLSX_EXTENSION},${XLSX_MIME_TYPE}`;
+/** The file picker's `accept`: each accepted format's extension and MIME type, since browsers differ. */
+export const STATEMENT_FILE_ACCEPT = Object.values(STATEMENT_FILE_TYPES)
+  .flatMap((fileType) => [fileType.extension, fileType.mimeType])
+  .join(',');
 
 /** Used when the API response has no file name in Content-Disposition. */
 export const FALLBACK_REPORT_FILE_NAME = 'statement.html';

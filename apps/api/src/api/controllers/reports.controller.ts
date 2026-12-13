@@ -3,8 +3,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { MAX_UPLOAD_BYTES, REPORT_UPLOAD_FIELD } from '@statement/core';
 import { ReportService } from '../../bll/services/report.service.js';
 import { HTML_CONTENT_TYPE } from '../../models/constants.js';
-import type { UploadedXlsx } from '../../models/uploaded-xlsx.js';
-import { XlsxUploadPipe } from '../pipes/xlsx-upload.pipe.js';
+import type { UploadedStatement } from '../../models/uploaded-statement.js';
+import { StatementUploadPipe } from '../pipes/statement-upload.pipe.js';
 
 /**
  * No `dest` or `storage`, so multer keeps the upload in memory and nothing touches disk.
@@ -15,7 +15,8 @@ const UPLOAD_OPTIONS = {
 };
 
 /**
- * POST /api/reports: one xlsx export in, one self-contained HTML report out as a download.
+ * POST /api/reports: one statement file (the xlsx export or the PDF charge notice) in, one
+ * self-contained HTML report out as a download.
  * Answers 200 rather than 201 because nothing is created or stored.
  */
 @Controller('reports')
@@ -26,7 +27,7 @@ export class ReportsController {
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   @UseInterceptors(FileInterceptor(REPORT_UPLOAD_FIELD, UPLOAD_OPTIONS))
-  async createReport(@UploadedFile(XlsxUploadPipe) upload: UploadedXlsx): Promise<StreamableFile> {
+  async createReport(@UploadedFile(StatementUploadPipe) upload: UploadedStatement): Promise<StreamableFile> {
     const report = await this.reports.createReport(upload);
     return new StreamableFile(Buffer.from(report.html, 'utf8'), {
       type: HTML_CONTENT_TYPE,

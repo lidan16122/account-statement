@@ -8,19 +8,33 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { utils, write } from 'xlsx';
 import { FIXTURE_CHARGED_ROWS, FIXTURE_PENDING_ROW } from '../../../packages/core/test/fixtures/isracard-fixture-rows.js';
+import {
+  PDF_FIXTURE_ABROAD_ROWS,
+  PDF_FIXTURE_DOMESTIC_ROWS,
+  PDF_FIXTURE_HOLDER,
+} from '../../../packages/core/test/fixtures/isracard-pdf-fixture.js';
+import { buildBlankPdf } from '../../../packages/core/test/helpers/blank-pdf.js';
 import { FailingSuggester, FIXTURE_CATEGORY_ANSWERS, RecordingSuggester } from '../../../packages/core/test/helpers/fake-suggester.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
+import { IsolatedPdfTextReader } from '../src/bll/external/isolated-pdf-text-reader.js';
 import { LlmCategorySuggester } from '../src/bll/services/llm-category-suggester.service.js';
 import { LlmFailureReason, LlmRequestError } from '../src/bll/external/llm-request.error.js';
 import { loadAppConfig, type AppConfig } from '../src/config/app.config.js';
-import { CATEGORY_SUGGESTER } from '../src/models/constants.js';
+import {
+  CATEGORY_SUGGESTER,
+  PDF_TEXT_READER,
+  PDF_WORKER_MAX_OLD_GENERATION_MB,
+  PDF_WORKER_MAX_YOUNG_GENERATION_MB,
+} from '../src/models/constants.js';
 import { FakeLlmClient, readSentMerchants } from './llm/fake-llm-client.js';
 
 const FIXTURES_DIR = new URL('../../../packages/core/test/fixtures/', import.meta.url);
 const ENDPOINT = '/api/reports';
 /** A placeholder key: every test either replaces the suggester or never uploads, so nothing reaches Gemini. */
 const TEST_ENV = { LLM_API_KEY: 'test-only-key' };
+/** PDF uploads start a worker that loads core from TypeScript source, which takes a second or two. */
+const PDF_TEST_TIMEOUT_MS = 60_000;
 
 function readFixture(fileName: string): Buffer {
   return readFileSync(new URL(fileName, FIXTURES_DIR));
@@ -112,6 +126,38 @@ describe('POST /api/reports', () => {
     expect(response.text).not.toMatch(/https?:\/\//);
   });
 
+  it(
+    'turns the fixture PDF charge notice into the same kind of report',
+    async () => {
+      const response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', readFixture('isracard-sample.pdf'), 'charges.pdf');
+
+      expect(response.status).toBe(200);
+      expect(response.headers['content-type']).toBe('text/html; charset=utf-8');
+      expect(response.headers['content-disposition']).toBe('attachment; filename="statement-2026-11.html"');
+      expect(response.text.startsWith('<!doctype html><html lang="he" dir="rtl">')).toBe(true);
+      expect(response.text).toContain('<span class="name">BOOKING.COM HOTEL</span>');
+      expect(response.text).toContain('<span class="total"><bdi class="num">₪1,543.66</bdi></span>');
+      expect(response.text).not.toMatch(/https?:\/\//);
+    },
+    PDF_TEST_TIMEOUT_MS,
+  );
+
+  it.each([
+    ['a PDF notice whose sections do not add up', readFixture('isracard-totals-mismatch.pdf'), 'm.pdf', 422, 'TOTALS_MISMATCH'],
+    ['a PDF without a text layer', Buffer.from(buildBlankPdf(1)), 'scan.pdf', 422, 'UNKNOWN_FORMAT'],
+    ['a password-protected PDF', readFixture('password-protected.pdf'), 'locked.pdf', 415, 'UNSUPPORTED_FILE'],
+    ['a PDF renamed to .xlsx', readFixture('isracard-sample.pdf'), 'charges.xlsx', 415, 'UNSUPPORTED_FILE'],
+    ['an xlsx renamed to .pdf', readFixture('isracard-sample.xlsx'), 'export.pdf', 415, 'UNSUPPORTED_FILE'],
+  ])(
+    'rejects %s',
+    async (_case, bytes, fileName, status, code) => {
+      const response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', bytes, fileName);
+      expect(response.status).toBe(status);
+      expect(response.body).toEqual({ status, code, message: expect.any(String) });
+    },
+    PDF_TEST_TIMEOUT_MS,
+  );
+
   it('sends a restrictive content security policy and nosniff', async () => {
     const response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', readFixture('isracard-sample.xlsx'), 'a.xlsx');
     expect(response.headers['content-security-policy']).toContain("default-src 'none'");
@@ -145,7 +191,7 @@ describe('POST /api/reports', () => {
     expect(response.body).toMatchObject({ status: 404, code: 'NOT_FOUND' });
   });
 
-  it('never logs merchant names, the holder or amounts', () => {
+  it('never logs merchant names, the holder or amounts, from an xlsx or a PDF', () => {
     const logs = logger.lines.join('\n');
     expect(logs).toContain('POST /api/reports 200');
     const secrets = [
@@ -156,9 +202,42 @@ describe('POST /api/reports', () => {
       '1,706.30',
       '170630',
       '1706.3',
+      ...PDF_FIXTURE_ABROAD_ROWS.map((row) => row.merchant),
+      ...PDF_FIXTURE_DOMESTIC_ROWS.map((row) => row.merchant),
+      PDF_FIXTURE_HOLDER,
+      'דנה לוי',
+      '1,543.66',
+      '154366',
     ];
     for (const secret of secrets) {
       expect(logs, secret).not.toContain(secret);
+    }
+  });
+});
+
+describe('PDF reading limits', () => {
+  it('refuses a PDF whose worker runs past its deadline, through the whole app', async () => {
+    const config = loadAppConfig(TEST_ENV);
+    const hurriedReader = new IsolatedPdfTextReader({
+      timeoutMs: 1,
+      maxOldGenerationSizeMb: PDF_WORKER_MAX_OLD_GENERATION_MB,
+      maxYoungGenerationSizeMb: PDF_WORKER_MAX_YOUNG_GENERATION_MB,
+    });
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(config)] })
+      .overrideProvider(CATEGORY_SUGGESTER)
+      .useValue(new RecordingSuggester())
+      .overrideProvider(PDF_TEXT_READER)
+      .useValue(hurriedReader)
+      .setLogger(new RecordingLogger())
+      .compile();
+    const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: new RecordingLogger() });
+    configureApp(app, config);
+    await app.init();
+    try {
+      const response = await request(app.getHttpServer()).post(ENDPOINT).attach('file', readFixture('isracard-sample.pdf'), 'charges.pdf');
+      expect(response.body).toMatchObject({ status: 415, code: 'UNSUPPORTED_FILE' });
+    } finally {
+      await app.close();
     }
   });
 });

@@ -1,15 +1,13 @@
 import type { Categorizer } from '../categorize/categorizer.js';
-import { parseIsracardStatement } from '../parsing/isracard/isracard-parser.js';
+import { readStatementFile } from '../statement-file/read-statement-file.js';
 import type { ReportModel } from '../types/report-model.types.js';
-import { readSheetGrid } from '../xlsx/read-sheet-grid.js';
 import { buildReportModel } from './build-report-model.js';
 
 /**
- * The whole pipeline from xlsx bytes to a verified report model: read the sheet, parse the
- * Isracard layout, check the totals, categorize. The API and the local render script share it.
- * Async because categorizing waits on the categorizer's LLM.
+ * The whole pipeline from a statement file (xlsx or pdf) to a verified report model: parse the
+ * file, check the totals, categorize. The local render script uses it; the API runs the same
+ * steps but reads PDFs in an isolated worker. Async because categorizing waits on the LLM.
  */
-export async function createReportModelFromXlsx(bytes: Uint8Array, sourceFileName: string, categorizer: Categorizer): Promise<ReportModel> {
-  const statement = parseIsracardStatement(readSheetGrid(bytes));
-  return await buildReportModel(statement, categorizer, sourceFileName);
+export async function createReportModelFromFile(bytes: Uint8Array, sourceFileName: string, categorizer: Categorizer): Promise<ReportModel> {
+  return await buildReportModel(await readStatementFile(bytes), categorizer, sourceFileName);
 }

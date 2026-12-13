@@ -6,6 +6,9 @@ import type { CellValue, SheetGrid } from '../../src/xlsx/read-sheet-grid.js';
 
 export const SAMPLE_FIXTURE = 'isracard-sample.xlsx';
 export const MISMATCH_FIXTURE = 'isracard-totals-mismatch.xlsx';
+export const PDF_SAMPLE_FIXTURE = 'isracard-sample.pdf';
+export const PDF_MISMATCH_FIXTURE = 'isracard-totals-mismatch.pdf';
+export const PDF_PASSWORD_FIXTURE = 'password-protected.pdf';
 
 export function readFixtureBytes(fileName: string): Uint8Array {
   return new Uint8Array(readFileSync(new URL(`../fixtures/${fileName}`, import.meta.url)));
