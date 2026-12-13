@@ -4,22 +4,25 @@ import { Categorizer } from '../../src/categorize/categorizer.js';
 import { ErrorCode } from '../../src/enums/error-code.js';
 import { parseIsracardStatement } from '../../src/parsing/isracard/isracard-parser.js';
 import { buildReportModel, calculateShare } from '../../src/report-model/build-report-model.js';
-import { createReportModelFromXlsx } from '../../src/report-model/create-report-model.js';
+import { createReportModelFromFile } from '../../src/report-model/create-report-model.js';
 import { verifyTotals } from '../../src/report-model/totals-check.js';
 import type { ParsedStatement } from '../../src/types/statement.types.js';
 import { buildIsracardFixtureRows } from '../fixtures/isracard-fixture-rows.js';
+import { PDF_FIXTURE_HOLDER, PDF_FIXTURE_TOTAL } from '../fixtures/isracard-pdf-fixture.js';
 import { FailingSuggester, FIXTURE_CATEGORY_ANSWERS, RecordingSuggester } from '../helpers/fake-suggester.js';
 import {
   expectStatementError,
   expectStatementRejection,
   MISMATCH_FIXTURE,
+  PDF_MISMATCH_FIXTURE,
+  PDF_SAMPLE_FIXTURE,
   readFixtureBytes,
   SAMPLE_FIXTURE,
   toGrid,
 } from '../helpers/fixtures.js';
 
 const categorizer = new Categorizer(new RecordingSuggester());
-const model = await createReportModelFromXlsx(readFixtureBytes(SAMPLE_FIXTURE), 'statement.xlsx', categorizer);
+const model = await createReportModelFromFile(readFixtureBytes(SAMPLE_FIXTURE), 'statement.xlsx', categorizer);
 
 function categoryById(id: string) {
   const category = model.categories.find((candidate) => candidate.id === id);
@@ -32,7 +35,7 @@ function categoryById(id: string) {
 describe('totals check', () => {
   it('rejects a file whose charged rows do not add up to the section total', async () => {
     await expectStatementRejection(
-      () => createReportModelFromXlsx(readFixtureBytes(MISMATCH_FIXTURE), 'statement.xlsx', categorizer),
+      () => createReportModelFromFile(readFixtureBytes(MISMATCH_FIXTURE), 'statement.xlsx', categorizer),
       ErrorCode.TotalsMismatch,
     );
   });
@@ -40,7 +43,7 @@ describe('totals check', () => {
   it('never sends a file whose totals do not add up to the suggester', async () => {
     const suggester = new RecordingSuggester();
     await expectStatementRejection(
-      () => createReportModelFromXlsx(readFixtureBytes(MISMATCH_FIXTURE), 'statement.xlsx', new Categorizer(suggester)),
+      () => createReportModelFromFile(readFixtureBytes(MISMATCH_FIXTURE), 'statement.xlsx', new Categorizer(suggester)),
       ErrorCode.TotalsMismatch,
     );
     expect(suggester.batches).toEqual([]);
@@ -152,6 +155,24 @@ describe('buildReportModel and the suggester', () => {
       () => buildReportModel(statement, new Categorizer(new FailingSuggester()), 'statement.xlsx'),
       ErrorCode.CategorizationUnavailable,
     );
+  });
+});
+
+describe('createReportModelFromFile with the PDF charge notice', () => {
+  it('builds the same report model as from the xlsx, with verified totals', async () => {
+    const pdfModel = await createReportModelFromFile(readFixtureBytes(PDF_SAMPLE_FIXTURE), 'charges.pdf', categorizer);
+    expect(pdfModel.totals).toEqual({ charged: PDF_FIXTURE_TOTAL, transactionCount: 14, sourceTotal: PDF_FIXTURE_TOTAL, verified: true });
+    expect(pdfModel.statement).toMatchObject({ holder: PDF_FIXTURE_HOLDER, billingMonth: '2026-11', isFinal: true, sourceFileName: 'charges.pdf' });
+    expect(pdfModel.pending).toEqual({ total: 0, transactions: [] });
+  });
+
+  it('never sends a notice whose sections do not add up to the suggester', async () => {
+    const suggester = new RecordingSuggester();
+    await expectStatementRejection(
+      () => createReportModelFromFile(readFixtureBytes(PDF_MISMATCH_FIXTURE), 'charges.pdf', new Categorizer(suggester)),
+      ErrorCode.TotalsMismatch,
+    );
+    expect(suggester.batches).toEqual([]);
   });
 });
 

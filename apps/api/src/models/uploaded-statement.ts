@@ -1,5 +1,5 @@
-/** An upload that passed the size, extension and zip-signature checks. Held in memory only. */
-export interface UploadedXlsx {
+/** An upload that passed the size, extension and signature checks: an xlsx or a pdf. Held in memory only. */
+export interface UploadedStatement {
   readonly bytes: Uint8Array;
   /** The client's file name, reduced to a safe basename; kept in the model, never displayed. */
   readonly originalName: string;

@@ -16,7 +16,9 @@
       "default": "./dist/contracts.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "build:watch": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
@@ -24,6 +26,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "pdfjs-dist": "6.5.438",
     "xlsx": "file:../../vendor/xlsx-0.20.3.tgz"
   },
   "devDependencies": {

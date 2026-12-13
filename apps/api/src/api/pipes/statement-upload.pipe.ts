@@ -1,19 +1,20 @@
 import { Injectable, type PipeTransform } from '@nestjs/common';
-import { ErrorCode, hasZipSignature, MAX_UPLOAD_BYTES, StatementError, UnsupportedFileError, XLSX_EXTENSION } from '@statement/core';
+import { ErrorCode, findFormatByFileName, hasSignatureOf, MAX_UPLOAD_BYTES, StatementError, UnsupportedFileError } from '@statement/core';
 import { basename } from 'node:path';
-import type { UploadedXlsx } from '../../models/uploaded-xlsx.js';
+import type { UploadedStatement } from '../../models/uploaded-statement.js';
 
 const MAX_FILE_NAME_LENGTH = 255;
 /** Busboy decodes multipart file names as latin1; browsers send UTF-8. */
 const MULTIPART_NAME_ENCODING = 'latin1';
 
 /**
- * Accepts only a real xlsx: a file is present, its name ends in .xlsx, it fits the size
- * limit, and its bytes start with the zip signature (the extension alone proves nothing).
+ * Accepts only a real statement file: a file is present, it fits the size limit, its name ends
+ * in .xlsx or .pdf, and its bytes start with that format's signature (the extension alone
+ * proves nothing).
  */
 @Injectable()
-export class XlsxUploadPipe implements PipeTransform<Express.Multer.File | undefined, UploadedXlsx> {
-  transform(file: Express.Multer.File | undefined): UploadedXlsx {
+export class StatementUploadPipe implements PipeTransform<Express.Multer.File | undefined, UploadedStatement> {
+  transform(file: Express.Multer.File | undefined): UploadedStatement {
     if (!file) {
       throw new UnsupportedFileError('no file was uploaded');
     }
@@ -21,12 +22,13 @@ export class XlsxUploadPipe implements PipeTransform<Express.Multer.File | undef
       throw new StatementError(ErrorCode.FileTooLarge, 'file is larger than the upload limit');
     }
     const originalName = toSafeFileName(file.originalname);
-    if (!originalName.toLowerCase().endsWith(XLSX_EXTENSION)) {
-      throw new UnsupportedFileError('file name does not end in .xlsx');
+    const format = findFormatByFileName(originalName);
+    if (format === undefined) {
+      throw new UnsupportedFileError('file name does not end in .xlsx or .pdf');
     }
     const bytes = new Uint8Array(file.buffer.buffer, file.buffer.byteOffset, file.buffer.byteLength);
-    if (!hasZipSignature(bytes)) {
-      throw new UnsupportedFileError('file content is not a zip archive');
+    if (!hasSignatureOf(format, bytes)) {
+      throw new UnsupportedFileError('file content does not match its extension');
     }
     return { bytes, originalName };
   }

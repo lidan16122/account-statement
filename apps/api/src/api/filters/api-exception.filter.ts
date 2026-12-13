@@ -36,8 +36,8 @@ const FIRST_SERVER_ERROR_STATUS: number = HttpStatus.INTERNAL_SERVER_ERROR;
 /** Fixed client-facing messages; the web app shows its own Hebrew text per code. */
 const MESSAGE_BY_CODE: Readonly<Record<ErrorCode, string>> = {
   [ErrorCode.FileTooLarge]: 'The file is larger than 5 MB.',
-  [ErrorCode.UnsupportedFile]: 'Only .xlsx files are accepted.',
-  [ErrorCode.UnknownFormat]: 'The file is not a recognized credit card export.',
+  [ErrorCode.UnsupportedFile]: 'Only .xlsx and .pdf files are accepted.',
+  [ErrorCode.UnknownFormat]: 'The file is not a recognized credit card statement.',
   [ErrorCode.TotalsMismatch]: 'The transactions in the file do not add up to its total.',
   [ErrorCode.CategorizationUnavailable]: 'The transactions could not be categorized right now. Try again in a minute.',
   [ErrorCode.RateLimited]: 'Too many uploads. Try again in a minute.',

@@ -1,6 +1,6 @@
 import { Button } from 'primereact/button';
 import { useRef, type ChangeEvent } from 'react';
-import { XLSX_ACCEPT } from '../constants.ts';
+import { STATEMENT_FILE_ACCEPT } from '../constants.ts';
 import { useFileDrop } from '../hooks/useFileDrop.ts';
 import { reportUploadText as text } from '../i18n.he.ts';
 
@@ -30,14 +30,14 @@ export function FileDropzone({ isBusy, onFileSelected }: FileDropzoneProps) {
       aria-busy={isBusy}
       {...dropHandlers}
     >
-      <i className="pi pi-file-excel dropzone__icon" aria-hidden="true" />
+      <i className="pi pi-file dropzone__icon" aria-hidden="true" />
       <p className="text-xl font-medium m-0">{text.dropzoneTitle}</p>
       <p className="m-0 text-color-secondary">{text.dropzoneOr}</p>
       <Button type="button" label={text.chooseFile} icon="pi pi-upload" disabled={isBusy} onClick={() => inputRef.current?.click()} />
       <input
         ref={inputRef}
         type="file"
-        accept={XLSX_ACCEPT}
+        accept={STATEMENT_FILE_ACCEPT}
         className="hidden"
         aria-label={text.fileInputLabel}
         disabled={isBusy}
